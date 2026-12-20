@@ -1,0 +1,203 @@
+name: Build website and apps
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "22"
+  JAVA_VERSION: "21"
+
+jobs:
+  # 1. Run the automated tests (44 checks)
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+  # 2. Website (also an installable app on laptop, tablet and phone)
+  web:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm run build:web
+      - uses: actions/upload-artifact@v4
+        with:
+          name: website
+          path: www
+          if-no-files-found: error
+
+  # 2b. Optional: publish the website on GitHub Pages.
+  # Turn on: Settings > Pages > Source = "GitHub Actions", then add the repository variable DEPLOY_PAGES = true
+  deploy-pages:
+    if: vars.DEPLOY_PAGES == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: web
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: website
+          path: www
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: www
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  # 3. Android app (debug APK always; signed APK + AAB when signing secrets exist)
+  android:
+    needs: test
+    runs-on: ubuntu-latest
+    env:
+      KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci
+      - run: npm run build:web
+      - name: Create the Android project
+        run: |
+          npx cap add android
+          npx cap sync android
+      - name: Set app version (from package.json and the run number)
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          sed -i "s/versionCode 1/versionCode ${GITHUB_RUN_NUMBER}/" android/app/build.gradle
+          sed -i "s/versionName \"1.0\"/versionName \"${VERSION}\"/" android/app/build.gradle
+          grep -nE "versionCode|versionName" android/app/build.gradle
+      - name: Build debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug --stacktrace
+      - name: Collect debug APK
+        run: |
+          mkdir -p out-debug
+          cp android/app/build/outputs/apk/debug/app-debug.apk out-debug/patient-checkin-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-debug
+          path: out-debug/patient-checkin-debug.apk
+          if-no-files-found: error
+      - name: Decode signing key (only if the secret exists)
+        if: env.KEYSTORE_B64 != ''
+        run: echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+      - name: Build signed release APK and AAB (only if the secret exists)
+        if: env.KEYSTORE_B64 != ''
+        working-directory: android
+        env:
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          ./gradlew assembleRelease bundleRelease --stacktrace \
+            -Pandroid.injected.signing.store.file="$RUNNER_TEMP/release.keystore" \
+            -Pandroid.injected.signing.store.password="$KS_PASS" \
+            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$KEY_PASS"
+          mkdir -p ../out-release
+          cp app/build/outputs/apk/release/app-release.apk ../out-release/patient-checkin-release.apk
+          cp app/build/outputs/bundle/release/app-release.aab ../out-release/patient-checkin-release.aab
+      - name: Upload signed release
+        if: env.KEYSTORE_B64 != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-release
+          path: out-release/*
+          if-no-files-found: error
+
+  # 4. iOS app: unsigned Simulator build to prove it compiles.
+  # (A real iPhone / App Store build needs an Apple Developer account and signing; see README.)
+  ios:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: macos-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm run build:web
+      - name: Create the iOS project
+        run: |
+          npx cap add ios
+          npx cap sync ios
+      - name: Build for the iOS Simulator (unsigned)
+        working-directory: ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build
+      - name: Zip the simulator app
+        run: |
+          cd "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator"
+          zip -qr "$GITHUB_WORKSPACE/patient-checkin-ios-simulator.zip" App.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-simulator
+          path: patient-checkin-ios-simulator.zip
+          if-no-files-found: error
+
+  # 5. On a version tag (for example v1.0.0): attach everything to a GitHub Release
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [web, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: website
+          path: website
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: android-*
+          path: android-out
+          merge-multiple: true
+      - name: Zip the website
+        run: cd website && zip -qr ../patient-checkin-website.zip .
+      - uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            patient-checkin-website.zip
+            android-out/*
