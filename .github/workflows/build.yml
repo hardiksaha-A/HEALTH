@@ -49,10 +49,10 @@ jobs:
           path: www
           if-no-files-found: error
 
-  # 2b. Optional: publish the website on GitHub Pages.
-  # Turn on: Settings > Pages > Source = "GitHub Actions", then add the repository variable DEPLOY_PAGES = true
+  # 2b. Publish the website on GitHub Pages on every push to main (automatic website link).
+  # One-time setup: Settings > Pages > Source = "GitHub Actions". (Private repos need a paid GitHub plan for Pages.)
   deploy-pages:
-    if: vars.DEPLOY_PAGES == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: web
     runs-on: ubuntu-latest
     permissions:
@@ -72,6 +72,8 @@ jobs:
           path: www
       - id: deployment
         uses: actions/deploy-pages@v4
+      - name: Show the website link
+        run: echo "Website - ${{ steps.deployment.outputs.page_url }}" >> "$GITHUB_STEP_SUMMARY"
 
   # 3. Android app (debug APK always; signed APK + AAB when signing secrets exist)
   android:
@@ -201,3 +203,38 @@ jobs:
           files: |
             patient-checkin-website.zip
             android-out/*
+
+  # 6. On every push to main: keep one "Latest build" release with the Android app and website zip (a permanent download link)
+  latest:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: [web, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: website
+          path: website
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-debug
+          path: android-out
+      - name: Zip the website
+        run: cd website && zip -qr ../patient-checkin-website.zip .
+      - name: Move the "latest" tag to this commit
+        run: |
+          git tag -f latest "$GITHUB_SHA"
+          git push -f origin latest
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Latest build
+          prerelease: true
+          body: Automatic build of the newest main branch. Android test app (APK) and website files.
+          files: |
+            patient-checkin-website.zip
+            android-out/*
+      - name: Show the download link
+        run: echo "App and website download - ${{ github.server_url }}/${{ github.repository }}/releases/tag/latest" >> "$GITHUB_STEP_SUMMARY"
