@@ -19,7 +19,7 @@ env:
   JAVA_VERSION: "21"
 
 jobs:
-  # 1. Run the automated tests (44 checks)
+  # 1. Run the automated tests (142 checks)
   test:
     runs-on: ubuntu-latest
     steps:
