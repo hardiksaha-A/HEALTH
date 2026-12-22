@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f8fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1a21" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Check-in">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Patient Check-in</title>
+<meta name="claude:search" content="A step-by-step patient check-in in English or Hindi. The person gives consent, enters details, symptoms with follow-up questions, medical, family and lifestyle history, then gets suggested tests, self-care tips and an urgency level from simple rules. They can send the summary to a clinic, copy it, or delete what they sent. A doctor reviews submissions on a dashboard, edits a standard clinical summary and confirms it (test mode keeps data in the browser). After sending, the patient’s form is cleared for the next person. Large icon tiles, mobile friendly.">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f5f8fa;--card:#fff;--text:#14232e;--muted:#5b6b78;--line:#d8e1e8;--brand:#0a7a50;--brand-t:#fff;--chip:#e6f5ee;
+--red:#b3261e;--red-bg:#fdeceb;--amb:#8a5a00;--amb-bg:#fff3d9;--grn:#1d6b3a;--grn-bg:#e6f4ea}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a21;--card:#17252e;--text:#e6eef3;--muted:#9fb0bc;--line:#2c4050;--brand:#4cc38a;--brand-t:#06231a;--chip:#17352a;--red:#ffb4ab;--red-bg:#3b1a18;--amb:#ffd37a;--amb-bg:#3a2d10;--grn:#8fd6a5;--grn-bg:#15301f}}
+:root[data-theme="dark"]{--bg:#0f1a21;--card:#17252e;--text:#e6eef3;--muted:#9fb0bc;--line:#2c4050;--brand:#4cc38a;--brand-t:#06231a;--chip:#17352a;--red:#ffb4ab;--red-bg:#3b1a18;--amb:#ffd37a;--amb-bg:#3a2d10;--grn:#8fd6a5;--grn-bg:#15301f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;-webkit-text-size-adjust:100%;touch-action:manipulation;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif}
+main{max-width:560px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right)) 16px max(16px,env(safe-area-inset-left))}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{font-size:22px;margin:4px 0 2px}h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:18px 0 6px}
+.lang{display:flex;gap:6px}.lang button{flex:none;padding:6px 12px;min-height:38px;font-size:14px}.lang button.on{background:var(--brand);color:var(--brand-t)}
+.sub{color:var(--muted);margin:0 0 14px;font-size:14px}
+.bar{display:flex;gap:6px;margin:0 0 14px}.bar i{flex:1;height:5px;border-radius:3px;background:var(--line)}.bar i.on{background:var(--brand)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+label.f{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+input[type=text],input[type=number],input[type=tel],input[type=date],input[type=password],select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit}
+textarea{min-height:70px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}.chip input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.chip span{display:flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:22px;background:var(--bg);font-size:15px}
+.chip.on span{background:var(--brand);color:var(--brand-t);border-color:var(--brand)}
+.chip input:focus-visible+span{outline:2px solid var(--brand);outline-offset:2px}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tiles .chip span{flex-direction:column;justify-content:center;text-align:center;min-height:84px;border-radius:14px;padding:10px 6px;gap:4px;font-size:15px;line-height:1.25}
+.tiles .chip span b{font-size:28px;font-weight:400;line-height:1}
+.cons{display:flex;gap:12px;align-items:flex-start;font-size:15px;cursor:pointer}.cons input{width:26px;height:26px;margin:2px 0 0;flex:none}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.btns{display:flex;gap:10px;margin-top:6px}
+button{flex:1;padding:13px;border-radius:12px;border:1px solid var(--brand);font:600 16px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;cursor:pointer;background:var(--brand);color:var(--brand-t)}
+button.ghost{background:transparent;color:var(--brand)}
+button,select,input[type=text],input[type=number],input[type=tel],input[type=date],input[type=password]{min-height:48px}
+button:disabled{opacity:.6;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.err{color:var(--red);font-size:14px;min-height:20px;margin:8px 0 0}
+.ok{color:var(--grn);font-weight:600;margin:10px 0 0}
+.banner{border-radius:14px;padding:14px 16px;margin-bottom:12px;font-size:15px}
+.banner b{display:block;font-size:17px;margin-bottom:4px}
+.banner ul{margin:6px 0 0;padding-left:20px}
+.red{background:var(--red-bg);color:var(--red)}.amb{background:var(--amb-bg);color:var(--amb)}.grn{background:var(--grn-bg);color:var(--grn)}
+ul.l{margin:0;padding-left:20px}ul.l li{margin:0 0 8px}ul.l small{display:block;color:var(--muted)}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}dt{color:var(--muted)}dd{margin:0;white-space:pre-line}
+.note{font-size:13px;color:var(--muted);text-align:center;margin:14px 4px}
+.intro{background:var(--chip);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:15px}.intro span{display:block;margin-top:4px;color:var(--muted);font-size:14px}
+.priv{font-size:12px;color:var(--muted);margin:12px 2px 0}
+.sm{color:var(--muted);font-size:13px}
+.tabs{display:flex;gap:8px;margin:0 0 12px}.tabs button{padding:9px;font-size:14px;min-height:40px}
+.pill{display:inline-block;padding:2px 9px;border-radius:12px;font-size:12px;font-weight:700;white-space:nowrap}
+details.p{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+details.p summary{cursor:pointer;list-style:none}details.p summary::-webkit-details-marker{display:none}
+details.p.done{opacity:.6}.top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+@media (min-width:700px){main{max-width:720px;padding-top:24px;padding-bottom:32px}h1{font-size:26px}.tiles{grid-template-columns:repeat(3,1fr)}.card{padding:22px}}
+@media (min-width:1100px){main{max-width:920px}.tiles{grid-template-columns:repeat(4,1fr)}#list{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}#list details.p{margin-bottom:0}}
+@media (orientation:landscape) and (max-height:480px){.tiles{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:360px){.row{flex-direction:column}.lang button{padding:6px 8px}h1{font-size:19px}}
+@media (hover:hover){button:not(:disabled):hover{filter:brightness(1.08)}.chip:hover span{border-color:var(--brand)}details.p summary:hover{opacity:.85}}
+@media print{:root:not([data-pa]):not([data-pb]){--bg:#fff;--card:#fff;--text:#000;--muted:#444;--line:#999}.bar,.tabs,.btns,.lang,#out+.card,#sub,.intro{display:none!important}.card,.banner,details.p{break-inside:avoid}}
+.sum{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}.sum textarea{font-size:16px}
+[hidden]{display:none!important}
+
+/* ---- start screen (v2 look) ---- */
+body::before{content:"";position:fixed;inset:0 0 auto 0;height:240px;background:radial-gradient(110% 100% at 100% 0,var(--chip),transparent 70%);z-index:-1;pointer-events:none}
+.brand{display:flex;align-items:center;gap:10px}.logo{width:40px;height:40px;color:var(--brand);flex:none}
+.hd h1{margin:0;font-size:24px;line-height:1.1}.clinic{display:block;color:var(--muted);font-size:14px}
+.lang{align-items:center}.lang button{border-radius:22px}#info{display:none;padding:0;width:40px;min-width:40px;border-radius:50%;border:2px solid var(--brand);color:var(--brand);align-items:center;justify-content:center}#info svg{width:22px;height:22px}.home #info{display:inline-flex}
+.hero{display:none;margin:12px 0 4px}.home .hero{display:block}.hero h2{font-size:30px;margin:0}.hero p{margin:2px 0 0;color:var(--muted)}.home #sub{display:none}
+.tabs button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;line-height:1.2}
+.tabs button svg,.tabs button small,.tabs .lk{display:none}
+.tabs button.on{background:var(--brand);color:var(--brand-t);border-color:var(--brand)}
+.home .tabs{gap:10px;margin:8px 0 14px}.home .tabs button{flex:1;min-height:132px;padding:14px 6px;border-radius:18px;font-size:15px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.home .tabs svg{display:block;width:38px;height:38px;margin-bottom:6px}.home .tabs small{display:block;font-weight:400;font-size:12px;opacity:.85}
+.home .tabs .lk{display:grid;position:absolute;top:8px;right:8px;width:28px;height:28px;place-items:center;border-radius:50%;background:var(--chip);font-size:13px;font-style:normal}
+.tabs button.on::after{content:"✓";position:absolute;top:8px;right:8px;width:26px;height:26px;display:none;place-items:center;border-radius:50%;background:#fff;color:var(--brand);font-weight:700}.home .tabs button.on::after{display:grid}
+.intro{display:flex;gap:10px;align-items:center;background:var(--chip);border-radius:20px;padding:16px;margin-bottom:14px}.il{flex:1}
+.clk{display:flex;align-items:center;gap:8px;font-size:20px;margin:0 0 8px}.clk svg{width:26px;height:26px;color:var(--brand);flex:none}
+.ck{list-style:none;margin:0;padding:0}.ck li{display:flex;gap:10px;align-items:flex-start;margin:6px 0;font-size:15px}
+.ck i{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;background:var(--brand);color:var(--brand-t)}.ck i.wr{background:none;color:var(--red);font-size:20px}
+.ill{position:relative;flex:none;width:112px;height:128px}.ill>svg{width:100%;height:100%;color:var(--brand)}
+.tm{position:absolute;right:-4px;bottom:0;width:62px;height:62px;border-radius:50%;background:var(--card);border:4px solid var(--brand);display:grid;place-content:center;text-align:center;line-height:1.1}.tm b{font-size:16px}.tm small{font-size:11px}
+@media (max-width:360px){.ill{display:none}}
+.cn h2{display:flex;align-items:center;gap:10px}.cn h2 svg{width:30px;height:30px;color:var(--brand);flex:none}
+details.pn{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}details.pn summary{color:var(--brand);font-weight:600;text-decoration:underline;cursor:pointer;min-height:32px}.pnb{white-space:pre-line;font-size:14px;color:var(--muted);margin-top:8px}
+.go{width:100%;min-height:56px;font-size:20px;border-radius:30px;background:var(--brand);background:linear-gradient(180deg,var(--brand),color-mix(in srgb,var(--brand) 78%,#000));box-shadow:0 6px 14px rgba(10,122,80,.3)}.go::after{content:"  →"}
+.priv{text-align:center;font-size:13px;margin:14px 8px 0}.heart{display:block;margin:12px 0 0 auto;width:64px;height:64px;color:var(--brand);opacity:.85}
+</style>
+</head>
+<body class="home">
+<main>
+<div class="hd"><div class="brand"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="logo"><path d="M12 6v12a8 8 0 0 0 16 0V6"/><path d="M20 26v4a10 10 0 0 0 20 0v-3"/><circle cx="40" cy="22" r="4"/></svg><div><h1 data-i="title"></h1><span class="clinic" data-i="clinic"></span></div></div>
+<div class="lang"><button class="ghost on" id="lEn" lang="en">English</button><button class="ghost" id="lHi" lang="hi">हिन्दी</button><button class="ghost" id="info" aria-label="Privacy notice"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="18"/><path d="M24 22v12M24 15v1"/></svg></button></div></div>
+<div class="hero"><h2 data-i="welcome"></h2><p data-i="welSub"></p></div>
+<p class="sub" id="sub"></p>
+<div class="tabs" id="tabs" hidden><button class="on" id="tp"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 6h16l8 8v28H13z"/><path d="M29 6v8h8M19 24h12M19 31h8"/></svg><b data-i="tabP"></b><small data-i="tabPs"></small></button><button class="ghost" id="td"><i class="lk" aria-hidden="true">🔒</i><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="14" r="7"/><path d="M10 42c0-9 6-14 14-14s14 5 14 14"/><path d="M24 32v6M21 35h6"/></svg><b data-i="tabD"></b><small data-i="tabSt"></small></button><button class="ghost" id="tl"><i class="lk" aria-hidden="true">🔒</i><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="20" y="6" width="9" height="20" rx="3" transform="rotate(25 24 16)"/><path d="M14 40h20M24 40V32a9 9 0 0 0 9-9"/></svg><b data-i="tabL"></b><small data-i="tabSt"></small></button></div>
+<div class="bar" id="bar" hidden><i></i><i></i><i></i></div>
+
+<section id="sc">
+<div class="intro"><div class="il"><h2 class="clk"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="18"/><path d="M24 13v11l7 5"/></svg><span data-i="w1"></span></h2>
+<ul class="ck"><li><i>✓</i><span data-i="w2a"></span></li><li><i>✓</i><span data-i="w2b"></span></li><li><i class="wr">⚠</i><span data-i="emerg"></span></li></ul></div>
+<div class="ill" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="26" height="34" rx="4"/><path d="M17 9V6h10v3M15 19l3 3 5-6M15 30l3 3 5-6M27 21h5M27 32h5"/></svg><div class="tm"><b>≈2</b><small data-i="min"></small></div></div></div>
+<div class="card cn"><h2><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 5l15 6v11c0 10-6 17-15 21C15 39 9 32 9 22V11z"/><path d="M19 24l4 4 7-8"/></svg><span data-i="consentH"></span></h2>
+<label class="cons"><input type="checkbox" id="cons"><span data-i="consentT"></span></label>
+<p class="err" id="ec" role="alert"></p>
+<details class="pn" id="pn"><summary data-i="pnT"></summary><div class="pnb" data-i="pnB"></div></details></div>
+<div class="btns"><button id="nc" class="go" data-i="cont"></button></div>
+<p class="priv" data-i="priv"></p>
+<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="heart"><path d="M24 41S6 30 6 17a9 9 0 0 1 18-3 9 9 0 0 1 18 3c0 13-18 24-18 24z"/><path d="M10 24h8l3-6 5 11 3-5h9"/></svg>
+</section>
+
+<section id="s0" class="card" hidden>
+<h2 data-i="about"></h2>
+<label class="f" for="name" data-i="name"></label><input type="text" id="name" autocomplete="name">
+<div class="row"><div><label class="f" for="age" data-i="age"></label><input type="number" id="age" min="0" max="120" inputmode="numeric"></div>
+<div><label class="f" for="sex" data-i="sex"></label><select id="sex"></select></div></div>
+<label class="f" for="phone" data-i="phone"></label><input type="tel" id="phone" autocomplete="tel">
+<p class="err" id="e0" role="alert"></p>
+<div class="btns"><button class="ghost" id="b0" data-i="back"></button><button id="n0" data-i="next"></button></div>
+</section>
+
+<section id="s1" class="card" hidden>
+<h2 data-i="feel"></h2>
+<p class="sm"><span data-i="tap"></span> <b id="cs"></b></p>
+<div class="chips tiles" id="sym"></div>
+<label class="f" for="other" data-i="other"></label><textarea id="other"></textarea>
+<div class="row"><div><label class="f" for="dur" data-i="dur"></label><select id="dur"></select></div>
+<div><label class="f" for="sev" data-i="sev"></label><select id="sev"></select></div></div>
+<p class="err" id="e1" role="alert"></p>
+<div class="btns"><button class="ghost" id="b1" data-i="back"></button><button id="n1" data-i="next"></button></div>
+</section>
+
+<section id="s2" class="card" hidden>
+<h2 data-i="bg"></h2>
+<p class="sm" data-i="bgHint"></p>
+<div class="chips" id="his"></div>
+<label class="f" for="allergy" data-i="allergy"></label><input type="text" id="allergy" data-ph="allergyPh">
+<label class="f" for="meds" data-i="meds"></label><input type="text" id="meds" data-ph="medsPh">
+<label class="f" for="surg" data-i="surg"></label><textarea id="surg" data-ph="surgPh"></textarea>
+<div class="btns"><button class="ghost" id="b2" data-i="back"></button><button id="n2" data-i="next"></button></div>
+</section>
+
+<section id="sf" class="card" hidden>
+<h2 data-i="fuH"></h2><p class="sm" data-i="fuHint"></p>
+<div id="fuBox"></div>
+<div class="btns"><button class="ghost" id="bf" data-i="back"></button><button id="nf" data-i="next"></button></div>
+</section>
+
+<section id="s3" class="card" hidden>
+<h2 data-i="famH"></h2><p class="sm" data-i="famHint"></p>
+<label class="f" data-i="fam"></label><div class="chips" id="fam"></div>
+<label class="f" for="tob" data-i="tob"></label><select id="tob"></select>
+<label class="f" for="alc" data-i="alc"></label><select id="alc"></select>
+<label class="f" for="slp" data-i="slp"></label><select id="slp"></select>
+<label class="f" for="diet" data-i="diet"></label><select id="diet"></select>
+<div class="btns" style="margin-top:14px"><button class="ghost" id="b3" data-i="back"></button><button id="n3" data-i="get"></button></div>
+</section>
+
+<section id="res" hidden>
+<div id="out"></div>
+<div class="card"><p class="sm" style="margin:0 0 10px" data-i="sendP"></p>
+<button id="pre" data-i="prev" style="width:100%"></button>
+<button class="ghost" id="copy" data-i="copy" style="width:100%;margin-top:8px"></button>
+<p class="err" id="es" role="alert"></p><p class="ok" id="ok" role="status" hidden></p></div>
+<div class="btns"><button class="ghost" id="edit" data-i="edit"></button><button id="again" data-i="again"></button></div>
+<p class="note" data-i="note"></p>
+</section>
+
+<section id="pv" hidden>
+<div class="card"><h2 data-i="pvH"></h2><p class="sm" data-i="pvNote"></p><p class="sm" id="pvEnP" data-i="pvEn" hidden></p><dl id="pvOut"></dl></div>
+<div class="card"><button id="send" data-i="send" style="width:100%"></button>
+<p class="err" id="esp" role="alert"></p>
+<button class="ghost" id="pvEdit" data-i="edit" style="width:100%;margin-top:8px"></button>
+<button class="ghost" id="pvBack" data-i="back" style="width:100%;margin-top:8px"></button></div>
+</section>
+
+<section id="login" class="card" hidden><h2 id="lh"></h2><p class="sm" id="lt"></p>
+<label class="f" for="pa1" id="pl1"></label><input type="password" id="pa1" autocomplete="off">
+<div id="pw2w" hidden><label class="f" for="pa2" id="pl2"></label><input type="password" id="pa2" autocomplete="off"></div>
+<div id="pw3w" hidden><label class="f" for="pa3" id="pl3"></label><input type="password" id="pa3" autocomplete="off"></div>
+<p class="err" id="lerr" role="alert"></p>
+<div class="btns"><button class="ghost" id="lcancel">Cancel</button><button id="lgo">Log in</button></div></section>
+
+<section id="lab" hidden><h2>Pathology bookings</h2><p class="sm" id="lcnt">Loading…</p><p class="sm">Test mode: bookings are saved only in this browser. Open bookings are listed by date, then urgent cases first.</p>
+<label class="f" for="lflt">Show</label><select id="lflt"><option value="active">Open bookings</option><option value="all">All</option><option value="requested">Requested</option><option value="confirmed">Confirmed</option><option value="collected">Sample collected</option><option value="ready">Result ready</option><option value="cancelled">Cancelled</option></select>
+<div class="btns"><button class="ghost" id="lrf">Refresh</button><button class="ghost" id="chg2">Change password</button><button class="ghost" id="lout2">Log out</button></div><div id="llist" style="margin-top:12px"></div></section>
+
+<section id="bk" class="card" hidden>
+<h2 data-i="bkTitle"></h2>
+<div id="bkSum"></div>
+<label class="f" for="bphone" data-i="bkPhone"></label><input type="tel" id="bphone" autocomplete="tel">
+<label class="f" data-i="bkMode"></label>
+<div class="chips" id="bmode"><label class="chip"><input type="radio" name="bmode" value="home"><span data-i="mHome"></span></label><label class="chip"><input type="radio" name="bmode" value="lab"><span data-i="mLab"></span></label></div>
+<div id="bAddrBox" hidden><label class="f" for="baddr" data-i="bkAddr"></label><textarea id="baddr" autocomplete="street-address"></textarea></div>
+<div class="row"><div><label class="f" for="bdate" data-i="bkDate"></label><input type="date" id="bdate"></div>
+<div><label class="f" for="bslot" data-i="bkSlot"></label><select id="bslot"></select></div></div>
+<p class="err" id="ebk2" role="alert"></p>
+<div class="btns"><button class="ghost" id="bkBackB" data-i="back"></button><button id="bkRev" data-i="bkReview"></button></div>
+</section>
+
+<section id="bkp" class="card" hidden>
+<h2 data-i="bkpH"></h2><p class="sm" data-i="bkpNote"></p><dl id="bkpOut"></dl>
+<p class="err" id="ebkp" role="alert"></p>
+<div class="btns"><button class="ghost" id="bkpBack" data-i="back"></button><button id="bkConf" data-i="bkConfirm"></button></div>
+</section>
+
+<section id="bkc" hidden>
+<div class="banner grn"><b data-i="bkDoneH"></b><span data-i="bkDoneT"></span></div>
+<div id="bkcOut"></div>
+<div class="btns"><button id="bkcBack" data-i="bkBack"></button></div>
+</section>
+
+<section id="done" hidden>
+<div class="banner grn"><b data-i="doneH"></b><span data-i="doneT"></span><span id="refl" style="display:block;margin-top:6px;font-weight:600"></span></div>
+<div id="doneOut"></div>
+<div id="doneBkW" hidden><h3 data-i="bkYour"></h3><div id="doneBk"></div></div>
+<div class="card"><button class="ghost" id="del" data-i="del" style="width:100%"></button>
+<p class="err" id="es2" role="alert"></p><p class="ok" id="ok2" role="status" hidden></p>
+<button id="fresh" data-i="fresh" style="width:100%;margin-top:10px"></button></div>
+<p class="note" data-i="autoNote"></p><p class="note" data-i="note"></p>
+</section>
+
+<section id="doc" hidden><h2>Patient submissions</h2><p class="sm" id="cnt">Loading…</p><p class="sm">Test mode: records are saved only in this browser. Tap a patient to see details. Urgent cases are at the top.</p><div class="btns"><button class="ghost" id="rf">Refresh</button><button class="ghost" id="wipe">Clear all test data</button><button class="ghost" id="chg1">Change password</button><button class="ghost" id="lout1">Log out</button></div><div id="list" style="margin-top:12px"></div></section>
+</main>
+<script>
+const L={
+en:{title:"Patient check-in",w1:"Takes about 2 minutes.",w2:"Answer 3 short steps to get general guidance. Nothing goes to a doctor unless you tap “Send”.",emerg:"In an emergency, call your local emergency number instead of using this form.",
+consentH:"Your consent",consentT:"I agree to share what I enter with this clinic so a doctor can review it. I can delete what I sent at any time.",cont:"Continue",errC:"Please tick the box to continue.",priv:"🔒 Your answers stay on this page until you choose to send them. Only the clinic team can see what you send.",
+about:"About you",name:"Full name",age:"Age",sex:"Sex",phone:"Phone (optional)",next:"Next",back:"Back",get:"Get guidance",errName:"Please enter your name.",errAge:"Please enter an age between 0 and 120.",
+feel:"What are you feeling?",tap:"Tap everything that applies.",selN:"selected",other:"Anything else? (optional)",dur:"For how long?",sev:"How bad?",errSym:"Please pick at least one symptom or describe it.",
+bg:"Your health background",bgHint:"Tap any that apply, or skip if none. Everything on this page is optional.",allergy:"Allergies (optional)",allergyPh:"e.g. penicillin, peanuts",meds:"Medicines you take (optional)",medsPh:"e.g. metformin, aspirin",
+sub0:"Welcome",step:"Step {n} of {m} · {s}",sn1:"About you",sn2:"Symptoms",sn3:"Health background",sub4:"Your guidance",
+red:"⚠️ Seek medical care now",redGo:"Go to an emergency department or call your local emergency number.",amb:"See a doctor soon",grn:"Looks suitable for home care",grnT:"If symptoms get worse or last more than a few days, see a doctor.",also:"Also note",
+tests:"Tests a doctor may suggest",tips:"Self-care tips",summ:"Your summary",kName:"Name",kAge:"Age / sex",kPhone:"Phone",kSym:"Symptoms",kOther:"Other",kDur:"Duration",kSev:"Severity",kHis:"History",kAll:"Allergies",kMed:"Medicines",kUrg:"Urgency",kTests:"Suggested tests",
+lv_red:"Urgent",lv_amb:"See soon",lv_grn:"Routine",
+sendP:"Want a doctor to see this? Send it and they’ll review it. You can also copy it to share another way.",send:"Send to doctor",sent:"Sent ✓",copy:"Copy summary",del:"Delete my sent data",
+sendOk:"✅ Sent. Your doctor can now see your answers. You can close this page.",needLink:"To send this, open the page from the link your clinic shared and sign in. For now, tap “Copy summary” to share it another way.",sendFail:"Couldn’t send. Please check your connection and try again.",
+copied:"Copied. You can paste it into a message.",copyFail:"Couldn’t copy automatically. You can select the summary below and copy it by hand.",deleted:"Your sent data was deleted.",delFail:"Couldn’t delete. Please try again.",delNone:"Nothing has been sent yet.",
+fuH:"Tell us more",fuHint:"A few quick questions about your main symptoms. Tap what applies, or skip.",sn_s0:"About you",sn_s1:"Symptoms",sn_sf:"More details",sn_s2:"Health background",sn_s3:"Family & habits",
+surg:"Past surgeries or hospital stays (optional)",surgPh:"e.g. appendix surgery in 2019",famH:"Family & habits",famHint:"Family history means parents, brothers or sisters. Everything here is optional.",fam:"Does anyone in your family have…",
+tob:"Tobacco (smoking or chewing)",alc:"Alcohol",slp:"Sleep per night",diet:"Diet",skip:"Skip",kFu:"More details",kSurg:"Past surgeries",kFam:"Family history",kHab:"Habits",
+u_chestx:"Chest pain that spreads to the arm, jaw or back, or comes on with effort, needs urgent care.",u_breathx:"Breathlessness at rest or blue lips is an emergency.",u_fevhigh:"A very high fever (above 103°F / 39.5°C) needs prompt care.",u_neck:"Fever or headache with a stiff neck needs urgent assessment.",u_thunder:"A sudden, very severe headache needs urgent care.",u_stroke:"Headache with weakness, numbness or vision changes can signal a stroke. Seek help now.",u_belly:"A hard, swollen belly, or lower-right pain with fever, needs urgent care.",u_cblood:"Coughing up blood needs prompt medical care.",
+u_infant:"Fever in a baby under 1 year needs a doctor's check today.",u_free:"Your notes mention something that may be serious. Please get medical care now.",u_selfharm:"If you are thinking of harming yourself, please call your local emergency number or a crisis line now and tell someone near you.",s_unassessed:"This tool could not check the notes you typed. Please see a doctor.",
+prev:"Preview and send",pvH:"Check before sending",pvNote:"This is exactly what your doctor will receive. Nothing is sent until you tap “Send to doctor”.",pvEn:"The doctor sees these answers in English.",subP:"Preview",kAlert:"Alerts",
+bkTitle:"Book your tests",bkSel:"Tick the tests you want to book.",bkBtn:"Book selected tests",errBkSel:"Please tick at least one test.",bkMode:"How do you want to give the sample?",mHome:"Home collection",mLab:"Visit the lab",bkAddr:"Home address",bkPhone:"Phone number for the lab",bkDate:"Date",bkSlot:"Time slot",bkChoose:"Choose a time",errBkPhone:"Please enter a phone number with at least 10 digits.",errBkMode:"Please choose how you want to give the sample.",errBkAddr:"Please enter your home address.",errBkDate:"Please pick a date from tomorrow up to 30 days ahead.",errBkSlot:"Please choose a time slot.",bkReview:"Review booking",bkpH:"Check your booking",bkpNote:"The lab will see your name, age, sex, phone, address (home collection only), the tests, date and time. It will not see your symptoms.",bkConfirm:"Confirm booking",bkFail:"Couldn’t save the booking. Please try again.",bkDoneH:"Booking requested",bkDoneT:"The lab will confirm your slot. Keep this reference code.",bkCancel:"Cancel booking",bkCancelled:"Booking cancelled.",bkNoCancel:"This booking can no longer be cancelled here. Please contact the lab.",bkBack:"Back to my results",bkYour:"Your test bookings",kRef:"Reference",kTst:"Tests",kColl:"Sample",kAddr:"Address",kWhen:"Date and time",st_requested:"Requested",st_confirmed:"Confirmed",st_collected:"Sample collected",st_ready:"Result ready",st_cancelled:"Cancelled",
+welcome:"Welcome 👋",welSub:"Start your check-in in just 2 minutes",clinic:"Clinic & Health Services",tabP:"Patient form",tabPs:"Register / Check-in",tabD:"Doctor dashboard",tabL:"Pathology (test)",tabSt:"(Staff only)",w2a:"Answer 3 short steps to get general guidance.",w2b:"Nothing goes to a doctor unless you tap “Send”.",min:"min",pnT:"Privacy notice & data use",pnB:"What we collect: the details you type (name, age, sex, phone, symptoms, history) and any tests you book.\nWho sees it: only the clinic team (doctor and lab), and only after you tap “Send” or confirm a booking.\nWhere it is kept: in this demo version, on this device only.\nYour choice: you can delete what you sent from the thank-you page at any time.",
+s_tb:"A cough with night sweats or weight loss should be tested (chest X-ray, sputum) for TB and other causes.",s_dehyd:"You may be dehydrated. Drink ORS often and see a doctor soon.",s_tob:"For tobacco users, a lasting cough or breathing trouble should always be checked.",s_alc:"Regular alcohol use can affect the liver. Tell your doctor about it.",s_famca:"With a family history of cancer, unexplained weight loss should be checked soon.",t_tob:"Quitting tobacco is the best step for your health. Ask your doctor about support.",t_sleep:"Aim for 7–8 hours of sleep each night.",
+doneH:"Sent to your doctor",doneT:"Thank you. Your doctor can now see your answers. Your form has been cleared from this screen.",ref:"Your reference code:",fresh:"Start new check-in",subD:"Sent",autoNote:"For privacy, this page returns to the start after 3 minutes.",
+edit:"Edit answers",again:"Start over",again2:"Tap again to clear",note:"This tool gives general guidance from simple rules. It is not a diagnosis and does not replace a doctor. If you feel very unwell, contact your local emergency number.",
+u_chest:"Chest pain can signal a heart problem.",u_breath:"Trouble breathing needs prompt checking.",u_faint:"Fainting needs prompt medical review.",u_blood:"Blood in vomit or stool needs urgent care.",u_pain:"Severe headache or stomach pain should be checked today.",u_fevhead:"High fever with severe headache needs urgent assessment.",u_heart:"You have heart disease, so these symptoms matter more.",
+s_feverage:"Fever in young children and older adults should be seen by a doctor soon.",s_feverdays:"Fever lasting several days should be checked.",s_cough:"A cough lasting a week or more should be checked.",s_vision:"New blurred vision should be assessed soon.",s_vomage:"Vomiting or diarrhea can dehydrate children and older adults quickly.",s_rash:"Rash with fever should be checked by a doctor.",s_weight:"Unplanned weight loss should always be reviewed by a doctor.",s_kidney:"With kidney disease, check with your doctor before taking pain relievers.",s_preg:"You are pregnant, so please check with your doctor before taking any medicine.",s_long:"Symptoms lasting over 2 weeks should be seen by a doctor.",s_sev:"You rated your symptoms as severe.",
+t_fever:"Rest, drink plenty of fluids, and monitor your temperature.",t_para:"Paracetamol can ease fever. Follow the label dose.",t_cough:"Warm fluids and honey (not for children under 1) can soothe a cough. Avoid smoke and dust.",t_throat:"Gargle warm salt water and rest your voice.",t_head:"Rest in a quiet, dark room and drink water. Note what triggers your headaches.",t_stomach:"Eat light, bland food and avoid spicy or oily meals.",t_hydr:"Sip oral rehydration solution (ORS) or clean water often. Eat small, bland meals.",t_fatigue:"Keep a regular sleep schedule and eat balanced meals.",t_dizzy:"Stand up slowly and stay hydrated.",t_burn:"Drink plenty of water and avoid holding urine.",t_joint:"Rest the area and use a warm compress. Gentle movement helps.",t_rash:"Avoid scratching and new soaps or creams. Keep the skin clean and dry.",t_swell:"Raise your legs when resting and cut down on salt.",t_asthma:"Keep your reliever inhaler close and use it as prescribed.",t_other:"Your other symptoms are not covered by this tool. A doctor can advise you.",t_def:"Rest, drink water, and keep track of how your symptoms change."},
+hi:{title:"मरीज़ चेक-इन",w1:"लगभग 2 मिनट लगेंगे।",w2:"3 छोटे चरणों में सवालों के जवाब दें और सामान्य सलाह पाएं। आप “भेजें” दबाएंगे तभी कुछ डॉक्टर को जाएगा।",emerg:"आपात स्थिति में इस फ़ॉर्म की जगह अपने क्षेत्र का आपातकालीन नंबर मिलाएं।",
+consentH:"आपकी सहमति",consentT:"मैं सहमत हूं कि मेरी दी हुई जानकारी इस क्लिनिक के साथ साझा की जाए ताकि डॉक्टर उसे देख सकें। मैं भेजी गई जानकारी कभी भी हटा सकता/सकती हूं।",cont:"आगे बढ़ें",errC:"आगे बढ़ने के लिए बॉक्स पर टिक करें।",priv:"🔒 जब तक आप भेजना न चुनें, आपके जवाब इसी पेज पर रहते हैं। भेजी गई जानकारी केवल क्लिनिक की टीम देख सकती है।",
+about:"आपके बारे में",name:"पूरा नाम",age:"उम्र",sex:"लिंग",phone:"फ़ोन (वैकल्पिक)",next:"आगे",back:"पीछे",get:"सलाह पाएं",errName:"कृपया अपना नाम लिखें।",errAge:"कृपया 0 से 120 के बीच उम्र लिखें।",
+feel:"आपको क्या तकलीफ़ है?",tap:"जो भी लागू हो, सब पर टैप करें।",selN:"चुने गए",other:"कुछ और? (वैकल्पिक)",dur:"कब से?",sev:"कितनी गंभीर?",errSym:"कृपया कम से कम एक लक्षण चुनें या लिखें।",
+bg:"आपका स्वास्थ्य इतिहास",bgHint:"जो लागू हो उस पर टैप करें, नहीं तो छोड़ दें। इस पेज पर सब कुछ वैकल्पिक है।",allergy:"एलर्जी (वैकल्पिक)",allergyPh:"जैसे पेनिसिलिन, मूंगफली",meds:"आप जो दवाएं लेते हैं (वैकल्पिक)",medsPh:"जैसे मेटफॉर्मिन, एस्पिरिन",
+sub0:"स्वागत है",step:"चरण {n}/{m} · {s}",sn1:"आपके बारे में",sn2:"लक्षण",sn3:"स्वास्थ्य इतिहास",sub4:"आपकी सलाह",
+red:"⚠️ अभी डॉक्टरी मदद लें",redGo:"आपातकालीन विभाग जाएं या अपने क्षेत्र का आपातकालीन नंबर मिलाएं।",amb:"जल्द डॉक्टर को दिखाएं",grn:"घर पर देखभाल काफ़ी लगती है",grnT:"अगर लक्षण बढ़ें या कुछ दिनों से ज़्यादा रहें तो डॉक्टर को दिखाएं।",also:"यह भी ध्यान दें",
+tests:"डॉक्टर ये जांच सुझा सकते हैं",tips:"घर पर देखभाल के सुझाव",summ:"आपका सारांश",kName:"नाम",kAge:"उम्र / लिंग",kPhone:"फ़ोन",kSym:"लक्षण",kOther:"अन्य",kDur:"अवधि",kSev:"गंभीरता",kHis:"इतिहास",kAll:"एलर्जी",kMed:"दवाएं",kUrg:"तात्कालिकता",kTests:"सुझाई गई जांच",
+lv_red:"अत्यावश्यक",lv_amb:"जल्द दिखाएं",lv_grn:"सामान्य",
+sendP:"क्या डॉक्टर इसे देखें? भेजें और वे इसे देखेंगे। आप इसे कॉपी करके किसी और तरीके से भी साझा कर सकते हैं।",send:"डॉक्टर को भेजें",sent:"भेज दिया ✓",copy:"सारांश कॉपी करें",del:"मेरा भेजा डेटा हटाएं",
+sendOk:"✅ भेज दिया गया। अब आपके डॉक्टर आपके जवाब देख सकते हैं। आप यह पेज बंद कर सकते हैं।",needLink:"इसे भेजने के लिए क्लिनिक का दिया लिंक खोलें और साइन इन करें। अभी “सारांश कॉपी करें” दबाकर किसी और तरीके से साझा करें।",sendFail:"भेज नहीं सके। कृपया कनेक्शन जांचें और दोबारा कोशिश करें।",
+copied:"कॉपी हो गया। आप इसे संदेश में पेस्ट कर सकते हैं।",copyFail:"अपने आप कॉपी नहीं हो सका। नीचे का सारांश चुनकर हाथ से कॉपी करें।",deleted:"आपका भेजा हुआ डेटा हटा दिया गया।",delFail:"हटा नहीं सके। कृपया दोबारा कोशिश करें।",delNone:"अभी तक कुछ नहीं भेजा गया है।",
+fuH:"थोड़ा और बताएं",fuHint:"आपके मुख्य लक्षणों के बारे में कुछ छोटे सवाल। जो लागू हो उस पर टैप करें, या छोड़ दें।",sn_s0:"आपके बारे में",sn_s1:"लक्षण",sn_sf:"और जानकारी",sn_s2:"स्वास्थ्य इतिहास",sn_s3:"परिवार और आदतें",
+surg:"पिछली सर्जरी या अस्पताल में भर्ती (वैकल्पिक)",surgPh:"जैसे 2019 में अपेंडिक्स की सर्जरी",famH:"परिवार और आदतें",famHint:"पारिवारिक इतिहास यानी माता-पिता, भाई या बहन। यहां सब कुछ वैकल्पिक है।",fam:"क्या आपके परिवार में किसी को है…",
+tob:"तंबाकू (धूम्रपान या चबाना)",alc:"शराब",slp:"रात में नींद",diet:"खान-पान",skip:"छोड़ें",kFu:"और जानकारी",kSurg:"पिछली सर्जरी",kFam:"पारिवारिक इतिहास",kHab:"आदतें",
+u_chestx:"सीने का दर्द जो बांह, जबड़े या पीठ तक फैले या मेहनत करने पर हो, उसकी तुरंत जांच ज़रूरी है।",u_breathx:"आराम करते समय सांस फूलना या होंठ नीले पड़ना आपातकाल है।",u_fevhigh:"बहुत तेज़ बुखार (103°F / 39.5°C से ऊपर) में तुरंत इलाज ज़रूरी है।",u_neck:"बुखार या सिरदर्द के साथ गर्दन अकड़ने पर तुरंत जांच ज़रूरी है।",u_thunder:"अचानक शुरू हुआ बहुत तेज़ सिरदर्द तुरंत इलाज मांगता है।",u_stroke:"सिरदर्द के साथ कमज़ोरी, सुन्नपन या नज़र में बदलाव स्ट्रोक का संकेत हो सकता है। अभी मदद लें।",u_belly:"सख्त या फूला हुआ पेट, या बुखार के साथ पेट के नीचे दाईं ओर दर्द होने पर तुरंत इलाज ज़रूरी है।",u_cblood:"खांसी में खून आने पर तुरंत डॉक्टरी जांच ज़रूरी है।",
+u_infant:"1 साल से छोटे बच्चे को बुखार हो तो आज ही डॉक्टर को दिखाएं।",u_free:"आपके लिखे में कुछ गंभीर हो सकता है। कृपया अभी डॉक्टरी मदद लें।",u_selfharm:"अगर आप खुद को नुकसान पहुंचाने के बारे में सोच रहे हैं, तो अभी अपने क्षेत्र का आपातकालीन नंबर या क्राइसिस हेल्पलाइन मिलाएं और अपने पास किसी को बताएं।",s_unassessed:"यह टूल आपके लिखे हुए नोट्स की जांच नहीं कर सका। कृपया डॉक्टर को दिखाएं।",
+prev:"देखें और भेजें",pvH:"भेजने से पहले जांच लें",pvNote:"आपके डॉक्टर को ठीक यही जानकारी मिलेगी। “डॉक्टर को भेजें” दबाने तक कुछ नहीं भेजा जाएगा।",pvEn:"डॉक्टर को ये जवाब अंग्रेज़ी में दिखेंगे।",subP:"पूर्वावलोकन",kAlert:"चेतावनियां",
+bkTitle:"जांच बुक करें",bkSel:"जो जांच बुक करनी हैं उन पर टिक करें।",bkBtn:"चुनी हुई जांच बुक करें",errBkSel:"कृपया कम से कम एक जांच चुनें।",bkMode:"नमूना कैसे देना चाहते हैं?",mHome:"घर पर नमूना",mLab:"लैब आएं",bkAddr:"घर का पता",bkPhone:"लैब के लिए फ़ोन नंबर",bkDate:"तारीख",bkSlot:"समय",bkChoose:"समय चुनें",errBkPhone:"कृपया कम से कम 10 अंकों का फ़ोन नंबर लिखें।",errBkMode:"कृपया चुनें कि नमूना कैसे देना है।",errBkAddr:"कृपया घर का पता लिखें।",errBkDate:"कृपया कल से 30 दिन के भीतर की तारीख चुनें।",errBkSlot:"कृपया समय चुनें।",bkReview:"बुकिंग देखें",bkpH:"अपनी बुकिंग जांचें",bkpNote:"लैब को आपका नाम, उम्र, लिंग, फ़ोन, पता (केवल घर पर नमूने में), जांच, तारीख और समय दिखेगा। आपके लक्षण नहीं दिखेंगे।",bkConfirm:"बुकिंग पक्की करें",bkFail:"बुकिंग सेव नहीं हो सकी। कृपया दोबारा कोशिश करें।",bkDoneH:"बुकिंग का अनुरोध भेज दिया",bkDoneT:"लैब आपका समय पक्का करेगी। यह संदर्भ कोड संभालकर रखें।",bkCancel:"बुकिंग रद्द करें",bkCancelled:"बुकिंग रद्द हो गई।",bkNoCancel:"यह बुकिंग अब यहां रद्द नहीं हो सकती। कृपया लैब से संपर्क करें।",bkBack:"मेरे नतीजों पर लौटें",bkYour:"आपकी जांच बुकिंग",kRef:"संदर्भ",kTst:"जांच",kColl:"नमूना",kAddr:"पता",kWhen:"तारीख और समय",st_requested:"अनुरोध भेजा",st_confirmed:"पक्की",st_collected:"नमूना लिया गया",st_ready:"रिपोर्ट तैयार",st_cancelled:"रद्द",
+welcome:"स्वागत है 👋",welSub:"सिर्फ 2 मिनट में अपना चेक-इन शुरू करें",clinic:"क्लिनिक और स्वास्थ्य सेवाएं",tabP:"मरीज़ फ़ॉर्म",tabPs:"पंजीकरण / चेक-इन",tabD:"डॉक्टर डैशबोर्ड",tabL:"पैथोलॉजी (टेस्ट)",tabSt:"(केवल स्टाफ)",w2a:"3 छोटे चरणों में सवालों के जवाब दें और सामान्य सलाह पाएं।",w2b:"आप “भेजें” दबाएंगे तभी कुछ डॉक्टर को जाएगा।",min:"मिनट",pnT:"गोपनीयता सूचना और डेटा उपयोग",pnB:"हम क्या लेते हैं: आपके दर्ज किए विवरण (नाम, उम्र, लिंग, फ़ोन, लक्षण, इतिहास) और आपकी बुक की गई जांच।\nकौन देखता है: केवल क्लिनिक की टीम (डॉक्टर और लैब), और वह भी तब जब आप “भेजें” दबाएं या बुकिंग पक्की करें।\nकहां रखा जाता है: इस डेमो संस्करण में केवल इसी डिवाइस पर।\nआपका अधिकार: आप धन्यवाद पेज से भेजी गई जानकारी कभी भी हटा सकते हैं।",
+s_tb:"रात को पसीने या वज़न घटने के साथ खांसी हो तो टीबी आदि की जांच (एक्स-रे, बलगम) कराएं।",s_dehyd:"आपको पानी की कमी हो सकती है। बार-बार ORS पिएं और जल्द डॉक्टर को दिखाएं।",s_tob:"तंबाकू लेने वालों में लंबी खांसी या सांस की तकलीफ़ की जांच ज़रूर कराएं।",s_alc:"नियमित शराब से लिवर पर असर पड़ सकता है। यह बात डॉक्टर को बताएं।",s_famca:"परिवार में कैंसर का इतिहास हो तो बिना कारण वज़न घटने की जल्द जांच कराएं।",t_tob:"तंबाकू छोड़ना आपकी सेहत के लिए सबसे अच्छा कदम है। मदद के बारे में डॉक्टर से पूछें।",t_sleep:"रोज़ रात 7–8 घंटे सोने की कोशिश करें।",
+doneH:"डॉक्टर को भेज दिया गया",doneT:"धन्यवाद। अब आपके डॉक्टर आपके जवाब देख सकते हैं। इस स्क्रीन से आपका फ़ॉर्म हटा दिया गया है।",ref:"आपका संदर्भ कोड:",fresh:"नया चेक-इन शुरू करें",subD:"भेज दिया गया",autoNote:"गोपनीयता के लिए यह पेज 3 मिनट बाद शुरुआत पर लौट आएगा।",
+edit:"जवाब बदलें",again:"फिर से शुरू करें",again2:"मिटाने के लिए दोबारा टैप करें",note:"यह टूल सरल नियमों से सामान्य सलाह देता है। यह निदान नहीं है और डॉक्टर की जगह नहीं ले सकता। बहुत ज़्यादा तबीयत खराब लगे तो अपने क्षेत्र के आपातकालीन नंबर पर संपर्क करें।",
+u_chest:"सीने में दर्द दिल की समस्या का संकेत हो सकता है।",u_breath:"सांस लेने में तकलीफ़ की तुरंत जांच ज़रूरी है।",u_faint:"बेहोशी की तुरंत डॉक्टरी जांच ज़रूरी है।",u_blood:"उल्टी या मल में खून आने पर तुरंत इलाज ज़रूरी है।",u_pain:"तेज़ सिरदर्द या पेट दर्द की आज ही जांच कराएं।",u_fevhead:"तेज़ बुखार के साथ तेज़ सिरदर्द की तुरंत जांच ज़रूरी है।",u_heart:"आपको दिल की बीमारी है, इसलिए ये लक्षण ज़्यादा गंभीर हैं।",
+s_feverage:"छोटे बच्चों और बुज़ुर्गों में बुखार की जल्द डॉक्टरी जांच कराएं।",s_feverdays:"कई दिनों से चल रहे बुखार की जांच कराएं।",s_cough:"एक हफ़्ते या उससे ज़्यादा की खांसी की जांच कराएं।",s_vision:"नई धुंधली नज़र की जल्द जांच कराएं।",s_vomage:"उल्टी या दस्त से बच्चों और बुज़ुर्गों में जल्दी पानी की कमी हो सकती है।",s_rash:"बुखार के साथ दाने हों तो डॉक्टर से जांच कराएं।",s_weight:"बिना कारण वज़न घटने की डॉक्टर से जांच ज़रूर कराएं।",s_kidney:"किडनी की बीमारी में दर्द की दवा लेने से पहले डॉक्टर से पूछें।",s_preg:"आप गर्भवती हैं, इसलिए कोई भी दवा लेने से पहले डॉक्टर से पूछें।",s_long:"2 हफ़्ते से ज़्यादा चल रहे लक्षणों के लिए डॉक्टर को दिखाएं।",s_sev:"आपने लक्षणों को गंभीर बताया है।",
+t_fever:"आराम करें, खूब तरल पदार्थ पिएं और तापमान देखते रहें।",t_para:"बुखार में पैरासिटामोल मदद कर सकती है। पैकेट पर लिखी मात्रा ही लें।",t_cough:"गुनगुने तरल और शहद (1 साल से छोटे बच्चों को नहीं) से खांसी में आराम मिलता है। धुएं और धूल से बचें।",t_throat:"गुनगुने नमक के पानी से गरारे करें और आवाज़ को आराम दें।",t_head:"शांत, अंधेरे कमरे में आराम करें और पानी पिएं। सिरदर्द के कारण नोट करें।",t_stomach:"हल्का, सादा खाना खाएं; मसालेदार और तला खाना न खाएं।",t_hydr:"बार-बार ORS या साफ़ पानी पिएं। थोड़ा-थोड़ा सादा खाना खाएं।",t_fatigue:"नींद का समय तय रखें और संतुलित भोजन करें।",t_dizzy:"धीरे से उठें और पानी पीते रहें।",t_burn:"खूब पानी पिएं और पेशाब न रोकें।",t_joint:"उस जगह को आराम दें और गर्म सेंक करें। हल्की हलचल से फ़ायदा होता है।",t_rash:"खुजाएं नहीं और नए साबुन या क्रीम न लगाएं। त्वचा साफ़ और सूखी रखें।",t_swell:"आराम करते समय पैर ऊपर रखें और नमक कम खाएं।",t_asthma:"राहत देने वाला इनहेलर पास रखें और डॉक्टर के बताए अनुसार लें।",t_other:"आपके बाकी लक्षण इस टूल में शामिल नहीं हैं। डॉक्टर आपको सलाह दे सकते हैं।",t_def:"आराम करें, पानी पिएं और लक्षणों में बदलाव पर नज़र रखें।"}};
+const SYM=[["fever","🤒","Fever","बुखार"],["cough","😷","Cough","खांसी"],["throat","🗣️","Sore throat","गले में खराश"],["headache","🤕","Headache","सिरदर्द"],["chest","❤️","Chest pain","सीने में दर्द"],["breath","🌬️","Shortness of breath","सांस फूलना"],["stomach","😣","Stomach pain","पेट दर्द"],["nausea","🤮","Nausea or vomiting","जी मिचलाना या उल्टी"],["diarrhea","🚽","Diarrhea","दस्त"],["fatigue","😴","Tiredness","थकान"],["dizzy","💫","Dizziness","चक्कर"],["faint","😵","Fainting","बेहोशी"],["rash","🔴","Skin rash","त्वचा पर दाने"],["joint","🦴","Joint or muscle pain","जोड़ों या मांसपेशियों में दर्द"],["thirst","💧","Very thirsty / frequent urination","बहुत प्यास / बार-बार पेशाब"],["burn","🚻","Burning when urinating","पेशाब में जलन"],["vision","👁️","Blurred vision","धुंधली नज़र"],["weight","⚖️","Unplanned weight loss","बिना कारण वज़न घटना"],["swell","🦵","Leg swelling","पैरों में सूजन"],["blood","🩸","Blood in vomit or stool","उल्टी या मल में खून"]];
+const HIS=[["diabetes",null,"Diabetes","डायबिटीज़"],["bp",null,"High blood pressure","हाई ब्लड प्रेशर"],["asthma",null,"Asthma","दमा"],["heart",null,"Heart disease","दिल की बीमारी"],["kidney",null,"Kidney disease","किडनी की बीमारी"],["preg",null,"Pregnant","गर्भवती"]];
+const DUR=[["Less than 1 day","1 दिन से कम"],["1–3 days","1–3 दिन"],["4–7 days","4–7 दिन"],["1–2 weeks","1–2 हफ़्ते"],["More than 2 weeks","2 हफ़्ते से ज़्यादा"]];
+const SEV=[null,["Mild","हल्का (रोज़ के काम कर पा रहा/रही हूं)"],["Moderate","मध्यम (कुछ दिक्कत)"],["Severe","गंभीर (बहुत मुश्किल)"]];
+const SEX=[["Female","Female","महिला"],["Male","Male","पुरुष"],["Other","Other","अन्य"]];
+const TST={lft:["Liver function test","लिवर फंक्शन टेस्ट","Checks liver health","लिवर की सेहत की जांच"],cbc:["Complete blood count (CBC)","पूर्ण रक्त गणना (CBC)","Checks for infection and anemia","संक्रमण और खून की कमी की जांच"],crp:["CRP or ESR","CRP या ESR","Shows inflammation","सूजन का स्तर बताता है"],xray:["Chest X-ray","छाती का एक्स-रे","Checks lungs and chest","फेफड़ों और छाती की जांच"],swab:["Throat swab or rapid strep test","गले का स्वैब या रैपिड स्ट्रेप टेस्ट","Finds a throat infection","गले के संक्रमण का पता लगाता है"],urine:["Urine routine test","पेशाब की जांच","Looks for infection or sugar","संक्रमण या शुगर की जांच"],urcult:["Urine culture","पेशाब कल्चर","Confirms a urinary infection","मूत्र संक्रमण की पुष्टि"],sputum:["Sputum test","बलगम की जांच","For a cough over 2 weeks","2 हफ़्ते से ज़्यादा की खांसी के लिए"],ecg:["ECG (heart tracing)","ECG (दिल की जांच)","Checks heart rhythm and strain","दिल की धड़कन और दबाव की जांच"],spo2:["Pulse oximetry","पल्स ऑक्सीमीटर (ऑक्सीजन जांच)","Measures blood oxygen","खून में ऑक्सीजन मापता है"],bp:["Blood pressure check","ब्लड प्रेशर जांच","High or low pressure can cause symptoms","हाई या लो बीपी से लक्षण हो सकते हैं"],glu:["Blood glucose or HbA1c","ब्लड शुगर या HbA1c","Checks for diabetes","डायबिटीज़ की जांच"],eye:["Eye examination","आंखों की जांच","Checks vision and eye pressure","नज़र और आंख के दबाव की जांच"],abd:["Abdominal examination by a doctor","पेट की डॉक्टरी जांच","Finds the source of pain","दर्द के कारण का पता लगाता है"],usg:["Abdominal ultrasound","पेट का अल्ट्रासाउंड","For pain lasting several days","कई दिनों के दर्द के लिए"],stool:["Stool test","मल की जांच","For diarrhea lasting days","कई दिनों के दस्त के लिए"],thy:["Thyroid test (TSH)","थायराइड जांच (TSH)","Thyroid affects energy and weight","थायराइड ऊर्जा और वज़न को प्रभावित करता है"],vit:["Vitamin B12 and D","विटामिन B12 और D","Common causes of low energy","कमज़ोरी के आम कारण"],uric:["Uric acid","यूरिक एसिड","Checks for gout","गठिया (गाउट) की जांच"],kid:["Kidney function and urine protein","किडनी फंक्शन और पेशाब में प्रोटीन","Kidney problems can cause swelling","किडनी की समस्या से सूजन हो सकती है"]};
+const FAM=[["diabetes",null,"Diabetes","डायबिटीज़"],["bp",null,"High blood pressure","हाई ब्लड प्रेशर"],["heart",null,"Heart disease or heart attack","दिल की बीमारी या दिल का दौरा"],["stroke",null,"Stroke","स्ट्रोक (लकवा)"],["cancer",null,"Cancer","कैंसर"],["tb",null,"Tuberculosis (TB)","टीबी (क्षय रोग)"]];
+const HK=["tob","alc","slp","diet"];
+const HAB={tob:[["never","Never","कभी नहीं"],["former","Used to, now stopped","पहले करता/करती था, अब छोड़ दिया"],["current","Yes, currently","हां, अभी भी"]],alc:[["never","Never","कभी नहीं"],["occ","Occasionally","कभी-कभी"],["reg","Regularly","नियमित रूप से"]],slp:[["lt5","Less than 5 hours","5 घंटे से कम"],["mid","5–7 hours","5–7 घंटे"],["ok","7 hours or more","7 घंटे या ज़्यादा"]],diet:[["veg","Vegetarian","शाकाहारी"],["egg","Eggs, no meat","अंडा, मांस नहीं"],["nonveg","Non-vegetarian","मांसाहारी"]]};
+/* follow-up questions: [id, en, hi, multiSelect(1/0), [[optionId, en, hi],...]] */
+const FU={
+chest:[["when","When does the pain come?","दर्द कब होता है?",1,[["effort","When I walk or do effort","चलने या मेहनत करने पर"],["rest","At rest","आराम करते समय"],["eat","After eating","खाने के बाद"],["breath","When I breathe in deeply","गहरी सांस लेने पर"]]],["spread","Does it spread anywhere?","क्या दर्द कहीं और फैलता है?",1,[["arm","Arm","बांह"],["jaw","Jaw or neck","जबड़ा या गर्दन"],["back","Back","पीठ"],["none","No","नहीं"]]],["start","How did it start?","यह कैसे शुरू हुआ?",0,[["sudden","Suddenly","अचानक"],["gradual","Slowly","धीरे-धीरे"]]]],
+breath:[["when","When are you short of breath?","सांस कब फूलती है?",1,[["rest","At rest","आराम में"],["effort","Walking or climbing","चलने या सीढ़ी चढ़ने पर"],["lying","Lying flat","लेटने पर"],["night","Wakes me at night","रात को नींद खुल जाती है"]]],["signs","Any of these?","क्या इनमें से कुछ है?",1,[["wheeze","Wheezing","घरघराहट"],["lips","Blue lips","होंठ नीले पड़ना"],["swell","Swollen legs","पैरों में सूजन"]]]],
+fever:[["temp","How high is the fever?","बुखार कितना तेज़ है?",0,[["low","Under 100.4°F (38°C)","38°C (100.4°F) से कम"],["high","100.4–103°F (38–39.5°C)","38–39.5°C (100.4–103°F)"],["vhigh","Above 103°F (39.5°C)","39.5°C (103°F) से ऊपर"],["unk","Not measured","नापा नहीं"]]],["signs","Any of these?","क्या इनमें से कुछ है?",1,[["chills","Chills or shaking","कंपकंपी"],["neck","Stiff neck","गर्दन में अकड़न"],["vomit","Vomiting","उल्टी"],["ache","Body aches","बदन दर्द"]]]],
+headache:[["start","How did it start?","यह कैसे शुरू हुआ?",0,[["sudden","Suddenly, the worst ever","अचानक, अब तक का सबसे तेज़"],["gradual","Slowly","धीरे-धीरे"]]],["signs","Any of these?","क्या इनमें से कुछ है?",1,[["neck","Stiff neck","गर्दन में अकड़न"],["vision","Vision changes","नज़र में बदलाव"],["weak","Weakness or numbness","कमज़ोरी या सुन्नपन"],["vomit","Vomiting","उल्टी"]]]],
+stomach:[["where","Where is the pain?","दर्द कहां है?",0,[["upper","Upper belly","ऊपरी पेट"],["rlq","Lower right","नीचे दाईं ओर"],["llq","Lower left","नीचे बाईं ओर"],["navel","Around the navel","नाभि के आसपास"],["all","All over","पूरे पेट में"]]],["signs","Any of these?","क्या इनमें से कुछ है?",1,[["hard","Hard or swollen belly","सख्त या फूला पेट"],["fever","Fever","बुखार"],["vomit","Vomiting","उल्टी"],["gas","Gas or bloating","गैस या अफारा"]]]],
+cough:[["kind","What kind of cough?","कैसी खांसी है?",0,[["dry","Dry","सूखी"],["phlegm","With phlegm","बलगम वाली"],["blood","Blood in phlegm","बलगम में खून"]]],["signs","Any of these?","क्या इनमें से कुछ है?",1,[["sweats","Night sweats","रात में पसीना"],["wlose","Weight loss","वज़न घटना"],["wheeze","Wheezing","घरघराहट"]]]],
+diarrhea:[["times","How many times a day?","दिन में कितनी बार?",0,[["a","1–3 times","1–3 बार"],["b","4–6 times","4–6 बार"],["c","7 or more","7 या ज़्यादा बार"]]],["signs","Any of these?","क्या इनमें से कुछ है?",1,[["thirst","Very thirsty","बहुत प्यास"],["lowurine","Passing little urine","पेशाब कम आना"],["dizzy","Dizzy when standing","खड़े होने पर चक्कर"]]]]
+};
+const $=id=>document.getElementById(id);
+const E=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+const ST=["sc","s0","s1","sf","s2","s3","res","pv","bk","bkp","bkc","login","done"];
+const d={sym:new Set(),his:new Set(),fam:new Set(),fu:{}};
+let lg="en",cur="sc",last,db,me,unsub,timer,RECS=[],REV={},SUM={},arm=0,tags=[],idle=0,sentId=null;
+const hi=()=>lg==="hi"?1:0;
+const t=k=>L[lg][k]??L.en[k];
+const pick=(a,i)=>a[i+hi()]; // a=[..,en,hi]
+
+function syncChips(){document.querySelectorAll(".chip").forEach(l=>{const i=l.querySelector("input");l.classList.toggle("on",!!(i&&i.checked))})}
+function chips(box,list,set,tile){
+  list.forEach(it=>{
+    const k=it[0],w=E("label","chip"),i=E("input");i.type="checkbox";i.value=k;
+    i.onchange=()=>{i.checked?set.add(k):set.delete(k);if(set===d.sym)cnt();syncChips()};
+    const s=E("span"),lab=E("em");lab.style.fontStyle="normal";
+    if(tile){s.append(E("b",null,it[1]))}
+    s.append(lab);w.append(i,s);box.append(w);tags.push([lab,it]);
+  });
+}
+const cnt=()=>{$("cs").textContent=d.sym.size+" "+t("selN")};
+chips($("sym"),SYM,d.sym,true);chips($("his"),HIS,d.his,false);chips($("fam"),FAM,d.fam,false);
+
+function fillSel(id,opts){const s=$(id),v=s.value;s.replaceChildren();opts.forEach(([val,lab])=>{const o=E("option",null,lab);o.value=val;s.append(o)});if(v!=="")s.value=v}
+function applyLang(){
+  document.documentElement.lang=lg;
+  document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));
+  document.querySelectorAll("[data-ph]").forEach(e=>e.placeholder=t(e.dataset.ph));
+  fillSel("sex",SEX.map(x=>[x[0],lg==="hi"?x[2]:x[1]]));
+  fillSel("dur",DUR.map((x,i)=>[i,x[hi()]]));
+  fillSel("sev",[1,2,3].map(i=>[i,SEV[i][hi()]]));
+  HK.forEach(h=>fillSel(h,[["",t("skip")],...HAB[h].map(o=>[o[0],o[1+hi()]])]));fillSel("bslot",[["",t("bkChoose")],...BSLOT.map(s=>[s[0],s[1+hi()]])]);
+  tags.forEach(([lab,it])=>lab.textContent=it[lg==="hi"?3:2]);
+  $("lEn").classList.toggle("on",lg==="en");$("lHi").classList.toggle("on",lg==="hi");
+  cnt();setSub();if(cur==="res"&&last)render(last);if(cur==="pv"&&last)renderPreview();if(cur==="done"&&last)renderDone();if(cur==="sf")buildFU();if(cur==="bk")buildBkSummary();if(cur==="bkp"&&bpend)renderBkPreview();if(cur==="bkc")paintBookings($("bkcOut"),myB.slice(-1),true,true);
+}
+const hasFU=()=>[...d.sym].some(k=>FU[k]);
+const prog=()=>["s0","s1",...(hasFU()?["sf"]:[]),"s2","s3"];
+function setSub(){
+  const pr=prog(),p=pr.indexOf(cur);
+  $("sub").textContent=!$("doc").hidden?"Doctor dashboard":cur==="sc"?t("sub0"):cur==="res"?t("sub4"):cur==="pv"?t("subP"):cur==="bk"||cur==="bkp"?t("bkTitle"):cur==="bkc"?t("bkDoneH"):cur==="done"?t("subD"):t("step").replace("{n}",p+1).replace("{m}",pr.length).replace("{s}",t("sn_"+cur));
+}
+$("lEn").onclick=()=>{lg="en";applyLang()};$("lHi").onclick=()=>{lg="hi";applyLang()};
+function buildFU(){
+  const box=$("fuBox");box.replaceChildren();
+  SYM.filter(s=>FU[s[0]]&&d.sym.has(s[0])).forEach(s=>{
+    const k=s[0];box.append(E("h3",null,s[1]+" "+s[2+hi()]));
+    FU[k].forEach(q=>{
+      const key=k+"."+q[0];box.append(E("label","f",q[1+hi()]));
+      const row=E("div","chips");
+      q[4].forEach(o=>{
+        const w=E("label","chip"),i=E("input");i.type=q[3]?"checkbox":"radio";i.name="fu_"+key;i.value=o[0];
+        i.checked=(d.fu[key]||new Set()).has(o[0]);
+        i.onchange=()=>{const set=d.fu[key]||(d.fu[key]=new Set());if(q[3]){i.checked?set.add(o[0]):set.delete(o[0])}else{set.clear();set.add(o[0])}syncChips()};
+        w.append(i,E("span",null,o[1+hi()]));row.append(w);
+      });
+      box.append(row);
+    });
+  });
+}
+function idleSet(){clearTimeout(idle);if(cur==="sc"||!$("doc").hidden||!$("lab").hidden)return;idle=setTimeout(()=>{clearForm();resetSession();go("sc")},cur==="done"?180000:300000)} // privacy: any screen with answers returns to start after inactivity
+function go(id){
+  if(id==="s2"){const m=d.sex==="Male",pc=[...$("his").querySelectorAll("input")].find(i=>i.value==="preg");if(pc){pc.closest("label").hidden=m;if(m){pc.checked=false;d.his.delete("preg");syncChips()}}} // "Pregnant" is not offered to male patients
+  cur=id;ST.forEach(x=>$(x).hidden=x!==id);$("doc").hidden=true;$("lab").hidden=true;
+  const pr=prog(),p=pr.indexOf(id),bar=$("bar");
+  bar.replaceChildren(...pr.map((_,k)=>E("i",k<=p?"on":"")));bar.hidden=p<0;
+  idleSet();
+  if(id==="sf")buildFU();setSub();window.scrollTo(0,0);syncChips();
+}
+["pointerdown","keydown","input"].forEach(ev=>document.addEventListener(ev,()=>{if(cur!=="done")idleSet()},true));
+$("nc").onclick=()=>{if(!$("cons").checked){$("ec").textContent=t("errC");return}$("ec").textContent="";d.consentAt=Date.now();go("s0")};
+$("cons").onchange=()=>{if($("cons").checked)$("ec").textContent=""};
+$("b0").onclick=()=>go("sc");
+$("n0").onclick=()=>{
+  const nm=$("name").value.trim(),ag=$("age").value;
+  if(!nm){$("e0").textContent=t("errName");$("name").focus();return}
+  if(ag===""||ag<0||ag>120){$("e0").textContent=t("errAge");$("age").focus();return}
+  $("e0").textContent="";d.name=nm;d.age=+ag;d.sex=$("sex").value;d.phone=$("phone").value.trim();go("s1");
+};
+["name","age","phone"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter")$("n0").click()}));
+$("b1").onclick=()=>go("s0");
+$("n1").onclick=()=>{
+  const o=$("other").value.trim();
+  if(!d.sym.size&&!o){$("e1").textContent=t("errSym");return}
+  $("e1").textContent="";d.other=o;d.dur=+$("dur").value;d.sev=+$("sev").value;
+  Object.keys(d.fu).forEach(k=>{if(!d.sym.has(k.split(".")[0]))delete d.fu[k]});
+  go(hasFU()?"sf":"s2");
+};
+$("bf").onclick=()=>go("s1");$("nf").onclick=()=>go("s2");
+$("b2").onclick=()=>go(hasFU()?"sf":"s1");
+$("n2").onclick=()=>{d.allergy=$("allergy").value.trim();d.meds=$("meds").value.trim();d.surg=$("surg").value.trim();go("s3")};
+$("b3").onclick=()=>go("s2");
+$("n3").onclick=()=>{HK.forEach(h=>d[h]=$(h).value);last=analyze();render(last);go("res")};
+$("edit").onclick=()=>go("s0");
+$("again").onclick=()=>{
+  const b=$("again");
+  if(!arm){arm=1;b.dataset.i="again2";b.textContent=t("again2");setTimeout(()=>{arm=0;b.dataset.i="again";b.textContent=t("again")},4000);return}
+  arm=0;b.dataset.i="again";b.textContent=t("again");
+  clearForm();resetSession();go("sc");
+};
+
+const FT_SELF=/suicid|kill myself|end my life|want to die|self[- ]?harm|hurt myself|आत्महत्या|मरना चाहता|मरना चाहती|जान देना/,FT_MED=/chest pain|chest tight|can.?t breathe|cannot breathe|unable to breathe|trouble breathing|difficulty breathing|short(ness)? of breath|unconscious|passed out|seizure|convulsion|paraly|stroke|heart attack|vomit(ing)? blood|coughing blood|blood in (my )?(stool|urine|vomit)|bleeding|overdose|poison|सीने में दर्द|सीने का दर्द|सांस नहीं|सांस लेने में|बेहोश|दौरा|लकवा|खून|ज़हर|जहर/;
+function analyze(){
+  const s=d.sym,h=d.his,age=d.age,dur=d.dur,sev=d.sev,r={urgent:[],soon:[],tests:[],tips:[]},has=k=>s.has(k);
+  const add=(a,k)=>{if(!a.includes(k))a.push(k)};
+  const U=k=>add(r.urgent,k),S=k=>add(r.soon,k),T=(...k)=>k.forEach(x=>add(r.tests,x)),P=k=>add(r.tips,k);
+  const long=dur>=3,vlong=dur===4,young=age<5||age>=65;
+  const Fh=(k,q,o)=>(d.fu[k+"."+q]||new Set()).has(o),Fa=(k,q,...os)=>os.some(o=>Fh(k,q,o));
+  if(has("chest"))U("u_chest");if(has("breath"))U("u_breath");if(has("faint"))U("u_faint");if(has("blood"))U("u_blood");
+  if(sev===3&&(has("headache")||has("stomach")))U("u_pain");
+  if(has("fever")&&has("headache")&&sev===3)U("u_fevhead");
+  if(h.has("heart")&&(has("chest")||has("breath")))U("u_heart");
+  if(has("fever")&&age<1)U("u_infant");
+  const ft=(d.other||"").toLowerCase();if(FT_SELF.test(ft))U("u_selfharm");else if(FT_MED.test(ft))U("u_free");
+  if(has("fever")){T("cbc","crp");P("t_fever");if(age>=1)P("t_para");if(young)S("s_feverage");if(dur>=2)S("s_feverdays");if(has("cough"))T("xray");if(has("throat"))T("swab");if(dur>=2)T("urine")}
+  if(has("cough")){P("t_cough");if(long){T("xray");S("s_cough")}if(vlong)T("sputum")}
+  if(has("throat"))P("t_throat");
+  if(has("chest"))T("ecg");if(has("breath"))T("spo2","xray");
+  if(has("headache")){T("bp");P("t_head")}
+  if(has("vision")){T("eye","glu");S("s_vision")}
+  if(has("stomach")){T("abd");P("t_stomach");if(long)T("usg")}
+  if(has("nausea")||has("diarrhea")){P("t_hydr");if(has("diarrhea")&&dur>=2)T("stool");if(young)S("s_vomage")}
+  if(has("fatigue")){T("cbc","thy","glu","vit");P("t_fatigue")}
+  if(has("dizzy")){T("bp","glu");P("t_dizzy")}
+  if(has("thirst"))T("glu","urine");
+  if(has("burn")){T("urcult");P("t_burn")}
+  if(has("joint")){T("crp","uric");P("t_joint")}
+  if(has("rash")){P("t_rash");if(has("fever"))S("s_rash")}
+  if(has("weight")){T("cbc","thy","glu");S("s_weight")}
+  if(has("swell")){T("kid","ecg");P("t_swell")}
+  if(h.has("diabetes"))T("glu");if(h.has("bp"))T("bp");
+  if(h.has("asthma")&&(has("cough")||has("breath")))P("t_asthma");
+  if(h.has("kidney"))S("s_kidney");if(h.has("preg")&&d.sex!=="Male")S("s_preg");
+  if(has("chest")&&(Fa("chest","spread","arm","jaw","back")||Fh("chest","when","effort")))U("u_chestx");
+  if(has("breath")&&(Fh("breath","when","rest")||Fh("breath","signs","lips")))U("u_breathx");
+  if(has("fever")&&Fh("fever","temp","vhigh"))U("u_fevhigh");
+  if(Fh("fever","signs","neck")||Fh("headache","signs","neck"))U("u_neck");
+  if(Fh("headache","start","sudden"))U("u_thunder");
+  if(Fa("headache","signs","weak","vision"))U("u_stroke");
+  if(Fh("stomach","signs","hard")||(Fh("stomach","where","rlq")&&(has("fever")||Fh("stomach","signs","fever"))))U("u_belly");
+  if(Fh("cough","kind","blood"))U("u_cblood");
+  if(Fa("cough","signs","sweats","wlose")){S("s_tb");T("sputum","xray")}
+  if(Fh("diarrhea","times","c")||Fa("diarrhea","signs","thirst","lowurine","dizzy"))S("s_dehyd");
+  if(d.tob==="current"){P("t_tob");if(has("breath")||has("chest")||(has("cough")&&long)){S("s_tob");T("xray","spo2")}}
+  if(d.alc==="reg"&&(has("stomach")||has("nausea")||has("fatigue"))){S("s_alc");T("lft")}
+  if(d.slp==="lt5"&&(has("fatigue")||has("headache")||has("dizzy")))P("t_sleep");
+  if(d.fam.has("heart")&&(has("dizzy")||has("fatigue")||has("breath")))T("ecg");
+  if(d.fam.has("diabetes")&&(has("thirst")||has("fatigue")||has("weight")||has("vision")))T("glu");
+  if(d.fam.has("tb")&&has("cough")&&dur>=2)T("xray","sputum");
+  if(d.fam.has("cancer")&&has("weight"))S("s_famca");
+  if(d.fam.has("stroke")&&(has("headache")||has("dizzy")))T("bp");
+  if(!s.size&&d.other&&!r.urgent.length)S("s_unassessed");
+  if(vlong)S("s_long");if(sev===3)S("s_sev");
+  if(d.other&&!r.tests.length)P("t_other");
+  if(!r.tips.length)P("t_def");
+  r.level=r.urgent.length?"red":r.soon.length?"amb":"grn";
+  return r;
+}
+
+function fuLines(h){return SYM.filter(s=>FU[s[0]]&&d.sym.has(s[0])).flatMap(s=>FU[s[0]].map(q=>{const v=[...(d.fu[s[0]+"."+q[0]]||[])];return v.length?s[2+h]+" – "+q[1+h]+" "+v.map(o=>q[4].find(x=>x[0]===o)[1+h]).join(", "):null}).filter(Boolean))}
+function habLines(h){const l=h?"hi":"en";return HK.filter(k=>d[k]).map(k=>L[l][k]+": "+HAB[k].find(o=>o[0]===d[k])[1+h])}
+function list(items){const u=E("ul","l");items.forEach(x=>{const li=E("li");if(Array.isArray(x)){li.append(E("b",null,x[0]),E("small",null,x[1]))}else li.textContent=x;u.append(li)});return u}
+const names=(set,L2,i)=>[...set].map(k=>L2.find(x=>x[0]===k)[i]).join(", ");
+function guidance(o,r,book){
+  const b=E("div","banner "+r.level);
+  if(r.level==="red"){b.append(E("b",null,t("red")),list(r.urgent.map(t)),E("p",null,t("redGo")))}
+  else if(r.level==="amb"){b.append(E("b",null,t("amb")),list(r.soon.map(t)))}
+  else b.append(E("b",null,t("grn")),E("span",null,t("grnT")));
+  o.append(b);
+  if(r.level==="red"&&r.soon.length){const c=E("div","card");c.append(E("h3",null,t("also")),list(r.soon.map(t)));o.append(c)}
+  if(r.tests.length)o.append(testsCard(r,book));
+  const c2=E("div","card");c2.append(E("h2",null,t("tips")),list(r.tips.map(t)));o.append(c2);
+}
+function render(r){
+  const o=$("out");o.replaceChildren();$("ok").hidden=true;$("es").textContent="";
+  
+  guidance(o,r,true);
+  const c3=E("div","card");c3.append(E("h2",null,t("summ")));
+  const dl=E("dl"),row=(k,v)=>{if(v){dl.append(E("dt",null,t(k)),E("dd",null,v))}};
+  const sx=SEX.find(x=>x[0]===d.sex);
+  row("kName",d.name);row("kAge",d.age+" / "+(lg==="hi"?sx[2]:sx[1]));row("kPhone",d.phone);
+  row("kSym",names(d.sym,SYM,2+hi()));row("kOther",d.other);row("kDur",DUR[d.dur][hi()]);row("kSev",SEV[d.sev][hi()]);
+  row("kHis",names(d.his,HIS,2+hi()));row("kAll",d.allergy);row("kMed",d.meds);
+  row("kFu",fuLines(hi()).join("\n"));row("kSurg",d.surg);row("kFam",names(d.fam,FAM,2+hi()));row("kHab",habLines(hi()).join("; "));
+  c3.append(dl);o.append(c3);
+}
+function summaryText(){
+  const r=last,row=(k,v)=>v?t(k)+": "+v:"";
+  return [t("title"),row("kName",d.name),row("kAge",d.age+" / "+((SEX.find(x=>x[0]===d.sex)||[])[lg==="hi"?2:1]||d.sex)),row("kPhone",d.phone),row("kSym",names(d.sym,SYM,2+hi())+(d.other?". "+d.other:"")),row("kDur",DUR[d.dur][hi()]),row("kSev",SEV[d.sev][hi()]),row("kHis",names(d.his,HIS,2+hi())),row("kAll",d.allergy),row("kMed",d.meds),row("kFu",fuLines(hi()).join("; ")),row("kSurg",d.surg),row("kFam",names(d.fam,FAM,2+hi())),row("kHab",habLines(hi()).join("; ")),row("kUrg",t("lv_"+r.level)),row("kTests",r.tests.map(k=>TST[k][hi()]).join(", "))].filter(Boolean).join("\n");
+}
+
+/* ===== STORAGE ADAPTER =====
+   TEST MODE: records are kept in this browser's localStorage.
+   LATER: replace the bodies of these methods with fetch() calls to your server
+   (keep the same inputs and outputs). Every method returns a Promise. */
+const KR="pc_records",KV="pc_reviews",KS="pc_summaries",KB="pc_bookings",KU="pc_users";
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k)||"{}")}catch(e){return {}}},set(k,v){localStorage.setItem(k,JSON.stringify(v))}};
+/* booking status flow: requested > confirmed > collected > ready; cancel allowed until collected */
+const FLOW={requested:["confirmed","cancelled"],confirmed:["collected","cancelled"],collected:["ready"],ready:[],cancelled:[]};
+const store={
+  async save(rec){const a=ls.get(KR);a[rec.pid]=rec;ls.set(KR,a)},        // create or replace one record
+  async remove(id){const a=ls.get(KR),v=ls.get(KV),m=ls.get(KS),b=ls.get(KB);delete a[id];delete v[id];delete m[id];Object.keys(b).forEach(k=>{if(b[k].pid===id)delete b[k]});ls.set(KR,a);ls.set(KV,v);ls.set(KS,m);ls.set(KB,b)}, // delete a record, its summary and its bookings
+  async list(){return Object.values(ls.get(KR))},                          // all records (doctor only)
+  async reviews(){return ls.get(KV)},                                      // {recordId: confirmedAtMs}
+  async summaries(){return ls.get(KS)},                                    // {recordId: {sections:{...}, at:ms}}
+  async confirm(id,sections){const m=ls.get(KS),v=ls.get(KV),n=Date.now();m[id]={sections,at:n};v[id]=n;ls.set(KS,m);ls.set(KV,v)}, // save doctor-edited summary + mark reviewed
+  /* --- bookings: {bid, pid (linked record id or ""), name, age, sex, phone, tests:[testId], mode:"home"|"lab", address, date, slot} --- */
+  async saveBooking(b){ // new booking starts as "requested"; saving an existing bid updates details but keeps status, history and results
+    if(!b||!b.bid||!Array.isArray(b.tests)||!b.tests.length||!["home","lab"].includes(b.mode)||!/^\d{4}-\d{2}-\d{2}$/.test(b.date||"")||!b.slot||(b.mode==="home"&&!String(b.address||"").trim()))throw new Error("invalid booking");
+    const a=ls.get(KB),o=a[b.bid],n=Date.now();
+    a[b.bid]={...b,v:1,status:o?o.status:"requested",history:o?o.history:[{s:"requested",at:n}],results:o?o.results:{},createdAt:o?o.createdAt:n,updatedAt:n};
+    ls.set(KB,a);return a[b.bid]},
+  async bookings(){return Object.values(ls.get(KB))},                      // all bookings (pathology only)
+  async booking(id){return ls.get(KB)[id]||null},
+  async setStatus(id,s){                                                   // move along FLOW; "ready" needs a result for every booked test
+    const a=ls.get(KB),b=a[id];if(!b)throw new Error("no booking");
+    if(!(FLOW[b.status]||[]).includes(s))throw new Error("bad transition "+b.status+" > "+s);
+    if(s==="ready"&&!b.tests.every(k=>b.results[k]&&b.results[k].value))throw new Error("results missing");
+    const n=Date.now();b.status=s;b.updatedAt=n;b.history.push({s,at:n});ls.set(KB,a);return b},
+  async setResults(id,res){                                                // res: {testId:{value,note}}; only after the sample is collected
+    const a=ls.get(KB),b=a[id];if(!b)throw new Error("no booking");
+    if(b.status!=="collected")throw new Error("results need a collected sample");
+    const n=Date.now();
+    Object.keys(res).forEach(k=>{if(!b.tests.includes(k))throw new Error("test not booked: "+k)});
+    Object.keys(res).forEach(k=>{b.results[k]={value:String(res[k].value||"").trim(),note:String(res[k].note||"").trim(),at:n}});
+    b.updatedAt=n;ls.set(KB,a);return b},
+  async removeBooking(id){const a=ls.get(KB);delete a[id];ls.set(KB,a)},
+  /* --- staff accounts: {role:"doctor"|"pathology", salt, hash, iters} (used from phase 5) --- */
+  async user(role){return ls.get(KU)[role]||null},
+  async saveUser(u){const a=ls.get(KU);a[u.role]=u;ls.set(KU,a)}
+};
+/* ===== END STORAGE ADAPTER ===== */
+$("tabs").hidden=false; // TEST MODE: later show this only to signed-in doctors
+const LT={red:"Urgent",amb:"See soon",grn:"Routine"},LV={red:0,amb:1,grn:2};
+const newId=(p="p")=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const PERSONAL=["name","age","sex","phone","other","dur","sev","allergy","meds","surg","tob","alc","slp","diet","consentAt","sentId"];
+function clearForm(){
+  d.sym.clear();d.his.clear();d.fam.clear();d.fu={};PERSONAL.forEach(k=>delete d[k]);$("fuBox").replaceChildren();
+  document.querySelectorAll("input,textarea").forEach(e=>{e.type==="checkbox"||e.type==="radio"?e.checked=false:e.value=""});
+  HK.forEach(h=>$(h).value="");$("dur").value=1;$("sev").value=2;cnt();$("ok").hidden=true;$("es").textContent="";$("esp").textContent="";$("pvOut").replaceChildren();bsel.clear();bpend=null;$("bslot").value="";$("bkpOut").replaceChildren();$("bkcOut").replaceChildren();$("bAddrBox").hidden=true;syncChips();
+}
+function renderDone(){
+  const o=$("doneOut");o.replaceChildren();if(last)guidance(o,last);
+  paintBookings($("doneBk"),myB,true,false).then(n=>{$("doneBkW").hidden=!n});
+  $("refl").textContent=sentId?t("ref")+" "+sentId.slice(-5).toUpperCase():"";
+}
+function buildRecord(id){return {v:2,symptomIds:[...d.sym],historyIds:[...d.his],familyIds:[...d.fam],pid:id,name:d.name,age:d.age,sex:d.sex,phone:d.phone||"",symptoms:[...d.sym].map(k=>SYM.find(x=>x[0]===k)[2]),other:d.other||"",duration:DUR[d.dur][0],severity:SEV[d.sev][0],history:[...d.his].map(k=>HIS.find(x=>x[0]===k)[2]),allergies:d.allergy||"",medicines:d.meds||"",level:last.level,alerts:[...last.urgent,...last.soon].map(k=>L.en[k]),tests:last.tests.map(k=>TST[k][0]),followups:fuLines(0),surgeries:d.surg||"",family:[...d.fam].map(k=>FAM.find(x=>x[0]===k)[2]),habits:habLines(0),lang:lg,consentAt:d.consentAt||0,sentAt:Date.now()}} // the one record that is previewed and then sent
+function renderPreview(){
+  const r=buildRecord(""),h=hi(),dl=$("pvOut"),nm=(ids,Ls)=>ids.map(k=>Ls.find(x=>x[0]===k)[2+h]).join(", ");
+  const sx=SEX.find(x=>x[0]===r.sex),sv=SEV.find(x=>x&&x[0]===r.severity),du=DUR.find(x=>x[0]===r.duration);
+  dl.replaceChildren();
+  [["kName",r.name],["kAge",r.age+" / "+sx[1+h]],["kPhone",r.phone],["kSym",nm(r.symptomIds,SYM)],["kOther",r.other],["kDur",du[h]],["kSev",sv[h]],["kHis",nm(r.historyIds,HIS)],["kAll",r.allergies],["kMed",r.medicines],["kFu",fuLines(h).join("\n")],["kSurg",r.surgeries],["kFam",nm(r.familyIds,FAM)],["kHab",habLines(h).join("; ")],["kUrg",t("lv_"+r.level)],["kAlert",[...last.urgent,...last.soon].map(t).join("\n")],["kTests",last.tests.map(k=>TST[k][h]).join(", ")]].forEach(([k,v])=>{if(v)dl.append(E("dt",null,t(k)),E("dd",null,v))});
+  $("pvEnP").hidden=lg!=="hi";$("esp").textContent="";$("send").disabled=false;
+}
+$("pre").onclick=()=>{renderPreview();go("pv")};
+$("pvEdit").onclick=()=>go("s0");$("pvBack").onclick=()=>go("res");
+$("send").onclick=async()=>{ // only works from the preview screen
+  if(cur!=="pv")return;
+  const b=$("send");$("esp").textContent="";b.disabled=true;
+  try{
+    const id=newId();
+    await store.save(buildRecord(id));
+    for(const bid of myB){try{const b0=await store.booking(bid);if(b0)await store.saveBooking({...b0,pid:id})}catch(e){}} // link this visit's test bookings to the record
+    sentId=id;clearForm();$("del").disabled=false;$("ok2").hidden=true;$("es2").textContent="";renderDone();go("done");
+  }catch(e){$("esp").textContent=t("sendFail");b.disabled=false}
+};
+$("del").onclick=async()=>{
+  $("es2").textContent="";$("ok2").hidden=true;
+  if(!sentId){$("es2").textContent=t("delNone");return}
+  try{await store.remove(sentId);sentId=null;renderDone();$("ok2").textContent=t("deleted");$("ok2").hidden=false;$("del").disabled=true}
+  catch(e){$("es2").textContent=t("delFail")}
+};
+$("fresh").onclick=()=>{resetSession();go("sc")};
+$("copy").onclick=async()=>{
+  $("es").textContent="";
+  try{await navigator.clipboard.writeText(summaryText());$("ok").textContent=t("copied");$("ok").hidden=false}
+  catch(e){$("es").textContent=t("copyFail")}
+};
+
+$("tp").onclick=()=>logout();$("td").onclick=openDoc;$("tl").onclick=openLab;
+async function openDoc(){
+  if(!gate("doctor",openDoc))return;
+  clearTimeout(idle);
+  ST.forEach(i=>$(i).hidden=true);$("bar").hidden=true;$("lab").hidden=true;$("doc").hidden=false;setSub();
+  try{RECS=await store.list();REV=await store.reviews();SUM=await store.summaries();BKS=await store.bookings();showList(RECS)}catch(e){$("cnt").textContent="Couldn’t read saved data in this browser."}
+}
+$("rf").onclick=openDoc;
+let warm=0;
+$("wipe").onclick=()=>{if(!warm){warm=1;$("wipe").textContent="Tap again to delete everything";setTimeout(()=>{warm=0;$("wipe").textContent="Clear all test data"},4000);return}warm=0;try{localStorage.removeItem(KR);localStorage.removeItem(KV);localStorage.removeItem(KS);localStorage.removeItem(KB)}catch(e){}$("wipe").textContent="Clear all test data";openDoc()};
+const SECS=[["cc","Chief complaint"],["hpi","History of present illness"],["pmh","Past medical / surgical history"],["drugs","Drug and allergy history"],["family","Family history"],["personal","Personal history"],["ros","Review of systems"],["tests","Auto-suggested tests (for the doctor’s decision)"]];
+const SYSMAP=[["Constitutional",["fever","fatigue","weight"]],["Respiratory",["cough","breath","throat"]],["Cardiovascular",["chest","swell","faint"]],["Gastrointestinal",["stomach","nausea","diarrhea","blood"]],["Genitourinary / endocrine",["thirst","burn"]],["Neurological / eyes",["headache","dizzy","vision"]],["Skin / musculoskeletal",["rash","joint"]]];
+function genDraft(r){
+  const sy=r.symptoms||[],ids=sy.map((n,i)=>r.symptomIds?r.symptomIds[i]:(SYM.find(x=>x[2]===n)||[])[0]),arr=a=>(a&&a.length)?a.join(", "):"";
+  const ros=SYSMAP.map(([n,ks])=>{const p=sy.filter((_,i)=>ks.includes(ids[i]));return p.length?n+": "+p.join(", "):null}).filter(Boolean);
+  return {
+    cc:[sy.join(", ")||r.other||"—",r.duration?"for "+r.duration.toLowerCase():"",r.severity?"("+r.severity.toLowerCase()+")":""].filter(Boolean).join(" "),
+    hpi:[...(r.followups||[]),r.other?"Other details: "+r.other:"","Auto-triage: "+LT[r.level]+((r.alerts||[]).length?" – "+r.alerts.join(" "):"")].filter(Boolean).join("\n"),
+    pmh:"Medical: "+(arr(r.history)||"None reported")+"\nSurgical / hospital: "+(r.surgeries||"None reported"),
+    drugs:"Medicines: "+(r.medicines||"None reported")+"\nAllergies: "+(r.allergies||"None reported"),
+    family:arr(r.family)||"None reported",
+    personal:(r.habits&&r.habits.length)?r.habits.join("\n"):"Not reported",
+    ros:ros.join("\n")+(ros.length?"\n":"")+"Other systems: not assessed.",
+    tests:arr(r.tests)||"None suggested"
+  };
+}
+function showList(docs){
+  const Lb=$("list");
+  const open=new Set([...Lb.querySelectorAll("details[open]")].map(e=>e.dataset.id));
+  const rs=docs.map(v=>({...v,id:v.pid,status:REV[v.pid]>=v.sentAt?"done":"new"})).sort((a,b)=>(a.status==="done")-(b.status==="done")||LV[a.level]-LV[b.level]||b.sentAt-a.sentAt);
+  const n=rs.filter(r=>r.status!=="done").length;
+  $("cnt").textContent=rs.length?n+" new · "+rs.length+" total":"No submissions yet.";
+  Lb.replaceChildren();
+  rs.forEach(r=>{
+    const p=E("details","p"+(r.status==="done"?" done":""));p.dataset.id=r.id;if(open.has(r.id))p.open=true;
+    const s=E("summary"),tp=E("div","top");
+    tp.append(E("b",null,r.name+" · "+r.age+" "+(r.sex||"")[0]),E("span","pill "+r.level,LT[r.level]));
+    s.append(tp,E("div","sm",(r.symptoms||[]).join(", ")||r.other||"—"));p.append(s);
+    const dl=E("dl");dl.style.marginTop="10px";
+    const row=(k,v)=>{if(v&&v.length)dl.append(E("dt",null,k),E("dd",null,Array.isArray(v)?v.join(", "):v))};
+    row("Sent",new Date(r.sentAt).toLocaleString());row("Phone",r.phone);row("Duration",r.duration);row("Severity",r.severity);row("Other",r.other);row("History",r.history);row("Allergies",r.allergies);row("Medicines",r.medicines);row("Follow-up answers",(r.followups||[]).join("\n"));row("Past surgeries",r.surgeries);row("Family history",r.family);row("Habits",(r.habits||[]).join("; "));row("Alerts",r.alerts);row("Suggested tests",r.tests);
+    if(r.consentAt)row("Consent given",new Date(r.consentAt).toLocaleString());
+    p.append(dl);
+    const sm=SUM[r.id],sec=sm?sm.sections:genDraft(r),box=E("div","sum"),tas={};
+    box.append(E("h3",null,"Clinical summary"),E("p","sm",sm?"Confirmed "+new Date(sm.at).toLocaleString()+(r.sentAt>sm.at?". The patient sent new answers after this.":""):"Auto-generated draft from the patient’s own answers. It is not a diagnosis. Edit as needed, then confirm."));
+    SECS.forEach(([k,lab])=>{box.append(E("label","f",lab));const ta=E("textarea");ta.value=sec[k]||"";ta.rows=Math.max(2,Math.min(10,ta.value.split("\n").length+1));tas[k]=ta;box.append(ta)});
+    const bt=E("div","btns"),rs2=E("button","ghost","Reset to draft"),cf=E("button",null,sm?"Update confirmation":"Confirm summary");
+    rs2.onclick=()=>{const g=genDraft(r);SECS.forEach(([k])=>{tas[k].value=g[k]||""})};
+    cf.onclick=async()=>{cf.disabled=true;try{const o={};SECS.forEach(([k])=>o[k]=tas[k].value.trim());await store.confirm(r.id,o);SUM=await store.summaries();REV=await store.reviews();showList(RECS)}catch(e){cf.disabled=false}};
+    const lp=labPanel(r);if(lp)p.append(lp);
+    bt.append(rs2,cf);box.append(bt);p.append(box)
+    Lb.append(p);
+  });
+}
+/* ===== TEST BOOKING ===== */
+const BSLOT=[["08-10","8:00–10:00 AM","सुबह 8:00–10:00"],["10-12","10:00 AM–12:00 PM","सुबह 10:00–दोपहर 12:00"],["12-14","12:00–2:00 PM","दोपहर 12:00–2:00"],["16-18","4:00–6:00 PM","शाम 4:00–6:00"]];
+const bsel=new Set();let myB=[],bpend=null; // bsel: ticked test ids; myB: booking ids made in this visit; bpend: booking waiting for confirmation
+const ymd=n=>{const x=new Date();x.setDate(x.getDate()+n);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
+const slotName=v=>{const s=BSLOT.find(x=>x[0]===v);return s?s[1+hi()]:v};
+function resetSession(){sentId=null;last=null;myB=[];$("doneBk").replaceChildren();$("doneBkW").hidden=true}
+function testsCard(r,book){
+  const c=E("div","card");c.append(E("h2",null,t("tests")));
+  if(!book){c.append(list(r.tests.map(k=>[TST[k][hi()],TST[k][2+hi()]])));return c}
+  [...bsel].forEach(k=>{if(!r.tests.includes(k))bsel.delete(k)});
+  c.append(E("p","sm",t("bkSel")));
+  const u=E("ul","l");u.style.listStyle="none";u.style.paddingLeft="0";
+  r.tests.forEach(k=>{const li=E("li"),lb=E("label","cons"),i=E("input"),sp=E("span");i.type="checkbox";i.value=k;i.checked=bsel.has(k);i.onchange=()=>{i.checked?bsel.add(k):bsel.delete(k)};sp.append(E("b",null,TST[k][hi()]),E("small",null,TST[k][2+hi()]));lb.append(i,sp);li.append(lb);u.append(li)});
+  const e=E("p","err");e.setAttribute("role","alert");
+  const b=E("button",null,t("bkBtn"));b.style.width="100%";b.onclick=()=>{if(!bsel.size){e.textContent=t("errBkSel");return}openBooking()};
+  c.append(u,e,b);return c;
+}
+function showAddr(){$("bAddrBox").hidden=!document.querySelector('input[name="bmode"][value="home"]').checked}
+function buildBkSummary(){$("bkSum").replaceChildren(list([...bsel].map(k=>[TST[k][hi()],TST[k][2+hi()]])))}
+function openBooking(){buildBkSummary();$("bphone").value=$("bphone").value||d.phone||"";$("bdate").min=ymd(1);$("bdate").max=ymd(30);$("ebk2").textContent="";showAddr();go("bk")}
+document.querySelectorAll('input[name="bmode"]').forEach(i=>i.onchange=()=>{showAddr();syncChips()});
+$("bkBackB").onclick=()=>go("res");
+$("bkRev").onclick=()=>{
+  const ph=$("bphone").value.trim(),m=(document.querySelector('input[name="bmode"]:checked')||{}).value,ad=$("baddr").value.trim(),dt=$("bdate").value,sl=$("bslot").value,fail=k=>{$("ebk2").textContent=t(k)};
+  if(ph.replace(/\D/g,"").length<10)return fail("errBkPhone");
+  if(!m)return fail("errBkMode");
+  if(m==="home"&&ad.length<5)return fail("errBkAddr");
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(dt)||dt<ymd(1)||dt>ymd(30))return fail("errBkDate");
+  if(!sl)return fail("errBkSlot");
+  $("ebk2").textContent="";bpend={name:d.name,age:d.age,sex:d.sex,phone:ph,tests:[...bsel],urg:last?last.level:"grn",mode:m,address:m==="home"?ad:"",date:dt,slot:sl};renderBkPreview();go("bkp");
+};
+function bkRows(b,dl,full){
+  const row=(k,v)=>{if(v)dl.append(E("dt",null,t(k)),E("dd",null,v))};
+  if(full){row("kName",b.name);row("kAge",b.age+" / "+SEX.find(x=>x[0]===b.sex)[1+hi()]);row("kPhone",b.phone)}
+  row("kTst",b.tests.map(k=>TST[k][hi()]).join(", "));row("kColl",t(b.mode==="home"?"mHome":"mLab"));if(full)row("kAddr",b.address);row("kWhen",b.date+" · "+slotName(b.slot));
+}
+function renderBkPreview(){const dl=$("bkpOut");dl.replaceChildren();bkRows(bpend,dl,true);$("ebkp").textContent="";$("bkConf").disabled=false}
+$("bkpBack").onclick=()=>go("bk");
+$("bkConf").onclick=async()=>{
+  const b=$("bkConf");b.disabled=true;$("ebkp").textContent="";
+  try{const bid=newId("b");await store.saveBooking({bid,pid:sentId||"",...bpend});myB.push(bid);bpend=null;$("bkpOut").replaceChildren();await paintBookings($("bkcOut"),[bid],true,true);go("bkc")}
+  catch(e){$("ebkp").textContent=t("bkFail");b.disabled=false}
+};
+$("bkcBack").onclick=()=>go("res");
+async function paintBookings(box,ids,cancel,full){ // full=false hides name, phone and address (used on the thank-you page)
+  box.replaceChildren();let n=0;
+  for(const id of ids){
+    const b=await store.booking(id);if(!b)continue;n++;
+    const c=E("div","card"),top=E("div","top"),dl=E("dl");dl.style.marginTop="10px";
+    top.append(E("b",null,t("kRef")+" "+id.slice(-5).toUpperCase()),E("span","pill "+(b.status==="cancelled"?"red":b.status==="requested"?"amb":"grn"),t("st_"+b.status)));
+    bkRows(b,dl,full);c.append(top,dl);
+    if(cancel&&["requested","confirmed"].includes(b.status)){
+      const x=E("button","ghost",t("bkCancel"));x.style.width="100%";x.style.marginTop="10px";
+      x.onclick=async()=>{x.disabled=true;let ok=true;try{await store.setStatus(id,"cancelled")}catch(e){ok=false}await paintBookings(box,ids,cancel,full);box.append(E("p",ok?"ok":"err",t(ok?"bkCancelled":"bkNoCancel")))};
+      c.append(x)}
+    box.append(c);
+  }
+  return n;
+}
+/* ===== STAFF LOGIN =====
+   TEST MODE: a password gate stored in this browser (PBKDF2 hash, never the password). It keeps patients out of the
+   staff tabs on a shared device but is NOT real security: the data is still in this browser.
+   LATER: replace `auth` with your server login and keep the patient data on the server. */
+let staff=null,sidle=0,pend=null,lmode="login",lrole="doctor";
+const RN={doctor:"Doctor",pathology:"Pathology"},MAXF=5,LOCKMIN=10,ITER=120000;
+const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function pbk(pw,salt,it){const s=(window.crypto||{}).subtle;if(!s)throw new Error("nocrypto");const k=await s.importKey("raw",Uint8Array.from(unescape(encodeURIComponent(pw)),c=>c.charCodeAt(0)),"PBKDF2",false,["deriveBits"]);return b64(await s.deriveBits({name:"PBKDF2",hash:"SHA-256",salt,iterations:it},k,256))}
+const auth={
+  async exists(role){return !!(await store.user(role))},
+  async create(role,pw){const salt=crypto.getRandomValues(new Uint8Array(16));await store.saveUser({role,salt:b64(salt),iters:ITER,hash:await pbk(pw,salt,ITER),fails:0,lockUntil:0})},
+  async check(role,pw){ // "ok" | "bad" | {locked:minutes}
+    const u=await store.user(role),n=Date.now();if(!u)return "bad";
+    if(u.lockUntil>n)return {locked:Math.ceil((u.lockUntil-n)/60000)};
+    if(await pbk(pw,unb64(u.salt),u.iters)===u.hash){if(u.fails||u.lockUntil)await store.saveUser({...u,fails:0,lockUntil:0});return "ok"}
+    u.fails=(u.fails||0)+1;if(u.fails>=MAXF){u.lockUntil=n+LOCKMIN*60000;u.fails=0}await store.saveUser(u);
+    return u.lockUntil>n?{locked:LOCKMIN}:"bad"}
+};
+function bumpStaff(){clearTimeout(sidle);if(staff)sidle=setTimeout(logout,600000)} // staff are logged out after 10 minutes idle
+["pointerdown","keydown","input"].forEach(ev=>document.addEventListener(ev,()=>{if(staff)bumpStaff()},true));
+function logout(){staff=null;clearTimeout(sidle);RECS=[];BKS=[];$("list").replaceChildren();$("llist").replaceChildren();go("sc")}
+function gate(role,fn){if(staff&&staff.role===role)return true;if(staff)logout();showLogin(role,fn);return false}
+async function showLogin(role,fn){lrole=role;pend=fn;try{lmode=(await auth.exists(role))?"login":"setup"}catch(e){lmode="login"}paintLogin();go("login");$("sub").textContent="Staff login"}
+function paintLogin(){
+  const R=RN[lrole],pl=(i,s)=>$("pl"+i).textContent=s;$("lh").textContent=R+" staff login";
+  $("lt").textContent=lmode==="setup"?"No password set yet. Create one with at least 8 characters.":lmode==="change"?"Change the "+R+" password.":"Enter the "+R+" password.";
+  pl(1,lmode==="setup"?"New password":lmode==="change"?"Current password":"Password");pl(2,lmode==="change"?"New password":"Confirm password");pl(3,"Confirm new password");
+  $("pw2w").hidden=lmode==="login";$("pw3w").hidden=lmode!=="change";["pa1","pa2","pa3"].forEach(i=>$(i).value="");$("lerr").textContent="";
+  $("lgo").textContent=lmode==="setup"?"Create password":lmode==="change"?"Change password":"Log in";
+}
+function enter(){staff={role:lrole};bumpStaff();["pa1","pa2","pa3"].forEach(i=>$(i).value="");const f=pend;pend=null;if(f)f()}
+$("lgo").onclick=async()=>{
+  const e=m=>{$("lerr").textContent=m},v=[1,2,3].map(i=>$("pa"+i).value),bad=r=>e(r.locked?"Too many wrong attempts. Try again in "+r.locked+" minutes.":lmode==="change"?"Current password is wrong.":"Wrong password.");
+  try{
+    if(lmode==="login"){const r=await auth.check(lrole,v[0]);return r==="ok"?enter():bad(r)}
+    const np=lmode==="setup"?v[0]:v[1],cp=lmode==="setup"?v[1]:v[2];
+    if(np.length<8)return e("Use at least 8 characters.");if(np!==cp)return e("The new passwords do not match.");
+    if(lmode==="change"){const r=await auth.check(lrole,v[0]);if(r!=="ok")return bad(r)}
+    await auth.create(lrole,np);enter();
+  }catch(x){e("This browser can’t store passwords safely, so staff login is unavailable.")}
+};
+$("lcancel").onclick=()=>staff?(staff.role==="doctor"?openDoc():openLab()):go("sc");
+$("lout1").onclick=$("lout2").onclick=logout;
+$("chg1").onclick=$("chg2").onclick=()=>{lrole=staff.role;lmode="change";pend=staff.role==="doctor"?openDoc:openLab;paintLogin();go("login");$("sub").textContent="Staff login"};
+/* ===== PATHOLOGY ===== */
+let BKS=[];const URG={red:0,amb:1,grn:2},ACT=["requested","confirmed","collected"];
+const tname=k=>(TST[k]||[k])[0],bref=b=>b.bid.slice(-5).toUpperCase(),slotEn=v=>(BSLOT.find(s=>s[0]===v)||[0,v])[1];
+function labPanel(r){ // doctor view: lab bookings and results for this patient
+  const id=r.pid||r.id,bs=BKS.filter(b=>b.pid===id&&b.status!=="cancelled");if(!bs.length)return null;
+  const c=E("div","sum");c.append(E("h3",null,"Lab tests"));
+  bs.forEach(b=>{c.append(E("p","sm",bref(b)+" · "+L.en["st_"+b.status]+" · "+b.date+" · "+b.tests.map(tname).join(", ")));
+    b.tests.forEach(k=>{const x=b.results[k];if(x)c.append(E("p",null,tname(k)+": "+x.value+(x.note?" ("+x.note+")":"")))})});
+  return c;
+}
+async function openLab(){
+  if(!gate("pathology",openLab))return;
+  clearTimeout(idle);ST.forEach(i=>$(i).hidden=true);$("bar").hidden=true;$("doc").hidden=true;$("lab").hidden=false;setSub();$("sub").textContent="Pathology";
+  try{BKS=await store.bookings();paintLab()}catch(e){$("lcnt").textContent="Couldn’t read bookings in this browser."}
+}
+function paintLab(){
+  const f=$("lflt").value,box=$("llist");box.replaceChildren();
+  const rows=BKS.filter(b=>f==="active"?ACT.includes(b.status):f==="all"||b.status===f)
+    .sort((a,b)=>(ACT.includes(b.status)-ACT.includes(a.status))||a.date.localeCompare(b.date)||(URG[a.urg]??2)-(URG[b.urg]??2)||a.createdAt-b.createdAt);
+  $("lcnt").textContent=rows.length+" booking"+(rows.length===1?"":"s");rows.forEach(b=>box.append(labCard(b)));
+}
+function labCard(b){
+  const c=E("div","card"),top=E("div","top"),dl=E("dl"),msg=E("p","err");msg.setAttribute("role","alert");
+  top.append(E("b",null,bref(b)+" · "+b.name),E("span","pill "+(b.status==="cancelled"?"red":b.status==="ready"?"grn":"amb"),L.en["st_"+b.status]));
+  const row=(k,v)=>{if(v)dl.append(E("dt",null,k),E("dd",null,v))};
+  row("Priority",b.urg==="red"?"Urgent case: please prioritise":"");row("Age / sex",b.age+" / "+b.sex);row("Phone",b.phone);row("Tests",b.tests.map(tname).join(", "));
+  row("Sample",b.mode==="home"?"Home collection":"Visit the lab");row("Address",b.address);row("Date and time",b.date+" · "+slotEn(b.slot));
+  c.append(top,dl);
+  const act=async f=>{try{await f();BKS=await store.bookings();paintLab()}catch(e){msg.textContent=e.message==="results missing"?"Enter a result for every test first.":"Couldn’t update: "+e.message}};
+  const btn=(txt,f,cls)=>{const x=E("button",cls||null,txt);x.style.cssText="width:100%;margin-top:8px";x.onclick=()=>act(f);return x};
+  if(b.status==="requested"||b.status==="confirmed"){
+    const di=E("input"),se=E("select");di.type="date";di.value=b.date;di.min=ymd(0);BSLOT.forEach(s=>{const o=E("option",null,s[1]);o.value=s[0];se.append(o)});se.value=b.slot;
+    c.append(E("label","f","Change date / time slot"),di,se,btn("Update slot",async()=>{if(di.value<ymd(0))throw new Error("date is in the past");await store.saveBooking({...b,date:di.value,slot:se.value})},"ghost"));
+    c.append(b.status==="requested"?btn("Confirm booking",()=>store.setStatus(b.bid,"confirmed")):btn("Sample collected",()=>store.setStatus(b.bid,"collected")),btn("Cancel booking",()=>store.setStatus(b.bid,"cancelled"),"ghost"));
+  }
+  if(b.status==="collected"){
+    const ins={};b.tests.forEach(k=>{const v=E("input"),n=E("input"),x=b.results[k]||{};v.placeholder="Result";n.placeholder="Note (optional)";v.value=x.value||"";n.value=x.note||"";ins[k]=[v,n];c.append(E("label","f",tname(k)),v,n)});
+    const save=async()=>{const o={};b.tests.forEach(k=>{if(ins[k][0].value.trim())o[k]={value:ins[k][0].value,note:ins[k][1].value}});if(Object.keys(o).length)await store.setResults(b.bid,o)};
+    c.append(btn("Save results",save,"ghost"),btn("Mark result ready",async()=>{await save();await store.setStatus(b.bid,"ready")}));
+  }
+  if(b.status==="ready")b.tests.forEach(k=>{const x=b.results[k];if(x)c.append(E("p",null,tname(k)+": "+x.value+(x.note?" ("+x.note+")":"")))});
+  c.append(msg);return c;
+}
+$("lflt").onchange=paintLab;$("lrf").onclick=openLab;
+/* start screen: big tab cards show only on the start screen; the open tab is highlighted */
+function setHome(){const v=i=>!$(i).hidden,home=v("sc")&&!v("doc")&&!v("lab"),on=v("doc")?"td":v("lab")?"tl":v("login")&&lrole==="doctor"?"td":v("login")?"tl":"tp";document.body.classList.toggle("home",home);["tp","td","tl"].forEach(i=>$(i).classList.toggle("on",i===on))}
+new MutationObserver(setHome).observe(document.body,{subtree:true,attributes:true,attributeFilter:["hidden"]});setHome();
+$("info").onclick=()=>{if($("sc").hidden)return;$("pn").open=true;if($("pn").scrollIntoView)$("pn").scrollIntoView({behavior:"smooth",block:"center"})};
+$("dur").value=1;applyLang();$("dur").value=1;$("sev").value=2;go("sc");
+/* installable website (PWA): offline cache. Skipped inside the native app. */
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)&&!window.Capacitor)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>

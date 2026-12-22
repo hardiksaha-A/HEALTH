@@ -1,0 +1,7 @@
+{
+  "appId": "com.example.patientcheckin",
+  "appName": "Patient Check-in",
+  "webDir": "www",
+  "backgroundColor": "#f5f8fa",
+  "server": { "androidScheme": "https" }
+}
